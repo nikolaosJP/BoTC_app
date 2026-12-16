@@ -242,6 +242,8 @@ function homeView() {
 }
 const aboutSheet = () => sheet('About this app', `<p class="prose">BotC Grimoire is a digital grimoire for Blood on the Clocktower Storytellers. Keep the seating circle,
   character tokens, reminders and night order on one screen. You resolve abilities, decide who dies and call the winner. The app records your choices.</p>
+  <p class="prose">This is a modified version of <a href="https://github.com/btroussel/botcgrimoire" target="_blank" rel="noopener">BotC Grimoire</a>
+  by Benoît Roussel and contributors, used under the MIT licence. The design, artwork and most of the app are their work.</p>
   <p class="prose muted">A free, non-commercial fan project with no affiliation to The Pandemonium Institute. The character art, ability text and name belong to them.</p>
   <img class="ccc" src="assets/community/ccc-parchment.webp" alt="Community created content">`);
 
