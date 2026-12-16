@@ -249,6 +249,6 @@ const chronicleList = (entries, current, ended, removable) => composeChronicle(e
     ? `<button type="button" class="x" data-unlog="${l.src}" aria-label="Delete this line" title="Delete">${icon('close', 11)}</button>` : ''}</li>`).join('')}</ul>` : '<p class="bio-empty">Nothing yet.</p>'}`).join('');
 function bioView(g) {
   return `<div class="bio-tools"><input class="field nofocus" data-bionote placeholder="Add a note, then Enter" aria-label="Add a note" autocomplete="off">
-    <button type="button" class="icon-btn ink" data-a="copybio" aria-label="Copy as text" title="Copy as text">${icon(S.ui.copied ? 'check' : 'copy', 18)}</button></div>
+    <button type="button" class="icon-btn ink" data-a="copybio" aria-label="Copy as text" title="Copy as text">${icon(S.ui.copied ? 'check' : 'copy', 18)}</button>${widenKey()}</div>
     ${chronicleList(g.log ?? [], g.phase, false, true)}`;
 }

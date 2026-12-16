@@ -38,7 +38,11 @@
 .plaque { z-index: 5; bottom: 12px; right: 12px; display: flex; flex-direction: column; width: var(--plaque-width, 160px); padding: 0; }
 .plaque .phase { white-space: nowrap; }
 .plaque .phase b { min-width: 0; }
-.plaque .counts { display: block; font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Its second line: who lives, and the hands an execution needs, as large as the clock. */
+.plaque .counts { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 18px; color: var(--muted); white-space: nowrap; }
+.plaque .counts > span { display: inline-flex; align-items: center; gap: 4px; }
+.plaque .counts b { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
+.plaque .counts .icon { color: var(--text); opacity: .85; }
 .plaque-main { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: inherit; text-align: left; cursor: pointer; }
 .plaque-main:hover { background: #ffffff12; }
 .plaque .phase { display: flex; align-items: center; gap: 6px; }
@@ -59,6 +63,10 @@
 .tab.on { background: url(../assets/paper/grain.png), var(--parchment); opacity: 1; }
 .drawer { width: var(--drawer, 192px); display: flex; flex-direction: column; pointer-events: auto; color: var(--ink);
   background: url(../assets/paper/grain.png), var(--parchment); border-radius: 8px 0 0 0; box-shadow: -4px 0 18px rgba(0,0,0,.35); }
+/* The drawer's top row: In play or All, and the key that widens it. */
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding-right: 6px; }
+.drawer .widen { flex: none; width: 36px; height: 36px; color: var(--inkMuted); }
+.drawer .widen:hover { color: var(--wine); background: var(--paperInset); }
 .segment { display: flex; align-self: flex-start; margin: 8px 12px; padding: 2px; border: 1px solid var(--parchmentShade); border-radius: 6px; }
 .segment button { padding: 3px 10px; border: 0; border-radius: 4px; background: none; cursor: pointer; font: 13px/18px var(--bold); color: var(--ink); }
 .segment button.on { background: var(--ink); color: var(--parchment); }

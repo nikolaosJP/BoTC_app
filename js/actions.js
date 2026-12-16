@@ -1,7 +1,7 @@
 'use strict';
 // Everything a button can do, by its data-a name.
 
-const close = () => { const keep = { revealing: S.ui.revealing, drawer: S.ui.drawer, all: S.ui.all, focus: S.ui.focus, cardText: S.ui.cardText, action: S.ui.action }; S.ui = keep; };
+const close = () => { const keep = { revealing: S.ui.revealing, drawer: S.ui.drawer, wide: S.ui.wide, all: S.ui.all, focus: S.ui.focus, cardText: S.ui.cardText, action: S.ui.action }; S.ui = keep; };
 // The message box grows with its text, so it reads like the printed cards.
 const growCard = (el) => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; };
 // The window a card was shown from, with its scroll, so closing the card returns to it as it was.
@@ -169,6 +169,7 @@ const ACTIONS = {
   timerlast() { changeTimer('last'); },
   eyemenu() { close(); S.ui.eyemenu = true; },
   moremenu() { close(); S.ui.moremenu = true; },
+  widen() { S.ui.wide = !S.ui.wide; },
   togglehide() {
     const g = S.game;
     g.hidden = !g.hidden;

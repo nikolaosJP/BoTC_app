@@ -5,10 +5,10 @@
 // execution needs, half of the living rounded up.
 // From 7 players the Demon is shown 3 bluffs; Teensyville (5 or 6 players) has none.
 const needsBluffs = (g) => g.seats.length >= 7 && g.bluffs.filter(Boolean).length < 3;
-// The plaque's second line: who lives, and the votes an execution needs.
+// The plaque's second line: who lives, and the raised hands an execution needs.
 function countsLine(g) {
   const alive = g.seats.filter((st) => !st.dead).length, need = Math.ceil(alive / 2);
-  return `<span class="counts" title="${alive} of ${g.seats.length} players alive. ${need} votes needed to execute: half the living, rounded up.">${alive} / ${g.seats.length} alive · ${need} votes</span>`;
+  return `<span class="counts" title="${alive} of ${g.seats.length} players alive. ${need} votes needed to execute: half the living, rounded up."><span>${icon('players', 15)}<b>${alive}</b>&nbsp;/&nbsp;${g.seats.length} alive</span><span aria-label="${need} votes to execute">${icon('hand', 15)}<b>${need}</b></span></span>`;
 }
 const phaseName = (p) => (p === 0 ? 'Setup' : p % 2 ? `Night ${(p + 1) / 2}` : `Day ${p / 2}`);
 // In play counts what a player was shown and the Drunk under its reminder, as the original does.
@@ -79,10 +79,13 @@ function newGame() {
 // keeps its foot as a band the seats stay above; on its side the ring may rise between the corners.
 let lastFrame = null; // the frame the board was last drawn in, for menus that open from its controls
 const TABS = 44, TOOLBAR = 68, EDGE = 12, CARD = 340;
-const drawerWidth = (vw) => (vw <= 480 ? 168 : 192);
+// The drawer opens compact, names only, or wide, every row's text showing: the original's two stops,
+// reached there by dragging the tabs and here by the key in the drawer's top row.
+const drawerWidth = (vw, wide) => (wide ? Math.min(540, vw <= 480 ? vw - TABS - 8 : Math.floor(vw * 0.6)) : vw <= 480 ? 168 : 192);
+const widenKey = () => `<button type="button" class="icon-btn ink widen" data-a="widen" aria-label="${S.ui.wide ? 'Narrower' : 'Wider'}" title="${S.ui.wide ? 'Narrower: names only' : 'Wider: every character\'s text'}">${icon(S.ui.wide ? 'chevronRight' : 'back', 18)}</button>`;
 function boardFrame(g, drawer, acting) {
   const vw = innerWidth, vh = innerHeight, upright = vh >= vw, phone = vw < 768;
-  const dw = drawerWidth(vw);
+  const dw = drawerWidth(vw, S.ui.wide);
   const docked = !!drawer && vw - TABS - (upright ? 520 : 760) >= dw;
   const side = TABS + (docked ? dw : 0);
   const cardSide = acting && vw - side - CARD >= 640;
@@ -213,7 +216,7 @@ function railView(frame = lastFrame) {
   const tabIcon = { chars: icon('script', 22), first: `${icon('order', 22)}<sup>1</sup>`, other: `${icon('order', 22)}<sup>2+</sup>`, bio: icon('book', 22) };
   return `<div class="rail${tab ? ' open' : ''}${frame?.docked ? ' docked' : ''}">
     <div class="tabs">${tabs.map(([k, label]) => `<button type="button" class="tab${tab === k ? ' on' : ''}" data-tab="${k}" aria-label="${label}" title="${label}"><span class="tab-word">${label}</span><span class="tab-icon">${tabIcon[k]}</span></button>`).join('')}</div>
-    ${tab ? `<aside class="drawer${tab === 'bio' ? ' bio-drawer' : ''}">${tab === 'bio' ? '' : `<div class="segment"><button type="button" class="${S.ui.all ? '' : 'on'}" data-a="inplay">In play</button><button type="button" class="${S.ui.all ? 'on' : ''}" data-a="all">All</button></div>`}
+    ${tab ? `<aside class="drawer${tab === 'bio' ? ' bio-drawer' : ''}">${tab === 'bio' ? '' : `<div class="drawer-head"><div class="segment"><button type="button" class="${S.ui.all ? '' : 'on'}" data-a="inplay">In play</button><button type="button" class="${S.ui.all ? 'on' : ''}" data-a="all">All</button></div>${widenKey()}</div>`}
       <div class="drawer-body">${body}</div></aside>` : ''}</div>`;
 }
 const seatsOf = (id) => S.game.seats.flatMap((st, i) => (st.role === id || st.shown === id || (id === 'drunk' && isDrunkSeat(st)) ? [i] : []));
@@ -229,5 +232,5 @@ function refRow(id, name, img, text, seats, kind = ROLES[id]?.team ?? '') {
   const done = !reading && (S.game.nightDone ?? []).includes(id);
   return `<button type="button" class="ref ${kind}${open ? ' open' : ''}${done ? ' done' : ''}${seats.length && seats.every((i) => S.game.seats[i].dead) ? ' gone' : ''}" ${reading ? `data-focus="${id}"` : `data-act="${id}"`}>
     <img src="${img}" alt=""><span><b>${esc(name)}${PREPARE[id] && S.ui.drawer === 'first' ? `<i class="prep-star${unprepared(id).length ? ' due' : ''}" title="Needs setup before the first night"></i>` : ''}</b>${seats.length ? `<small>${seats.map((i) => esc(S.game.seats[i].name) + (S.game.seats[i].shown === id ? ' (sees)' : '')).join(', ')}</small>` : ''}</span>
-    ${reading && open ? `<p>${fmt(text)}</p>${notesView(id)}${WIKI[id] ? `<span class="wiki-link" role="link" tabindex="0" data-wikiopen="${id}">${icon('book', 13)}More in the wiki</span>` : ''}` : ''}</button>`;
+    ${(reading && open) || (S.ui.wide && text) ? `<p>${fmt(text)}</p>` : ''}${reading && open ? `${notesView(id)}${WIKI[id] ? `<span class="wiki-link" role="link" tabindex="0" data-wikiopen="${id}">${icon('book', 13)}More in the wiki</span>` : ''}` : ''}</button>`;
 }

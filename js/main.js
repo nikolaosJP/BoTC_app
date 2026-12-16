@@ -241,7 +241,7 @@ document.addEventListener('keydown', (e) => {
 });
 addEventListener('hashchange', () => {
   if (route().name !== 'compose' && S.draft?.id) S.draft = null; // leaving an edit discards it
-  S.ui = { drawer: S.ui.drawer, all: S.ui.all, panel: S.ui.panel && route().name === 'game' }; render(); });
+  S.ui = { drawer: S.ui.drawer, wide: S.ui.wide, all: S.ui.all, panel: S.ui.panel && route().name === 'game' }; render(); });
 let resizeTimer;
 addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 120); });
 // The phase clock on the board.
