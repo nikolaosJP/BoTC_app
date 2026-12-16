@@ -1,0 +1,98 @@
+/* Board controls: the hidden grimoire, corner buttons, cards, the day timer, the plaque, bluffs, and the checklists of setup and Grimoire settings. */
+
+.seat.face-down { cursor: default; }
+.bluffs button:disabled { cursor: default; }
+/* Corner buttons on the board keep the original's plaque box. */
+button.corner.board-block { background: var(--plaque); border: 1px solid #ffe1c252; }
+button.corner.board-block:hover:not(:disabled) { background: color-mix(in srgb, var(--felt) 80%, #fff 8%); }
+button.corner.board-block.armed { border-color: var(--accent); }
+.sheet-body .end-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; }
+/* Hiding the grimoire turns each seat's token over. */
+.flipper { position: relative; display: block; width: var(--s); height: var(--s); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.42,.08,.32,1) var(--d, 0ms); }
+.flipper.down { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; }
+.flip-face.face-back { transform: rotateY(180deg); }
+.seat.sel .flipper .token::after { content: none; }
+.seat.sel .flip-face:first-child .token::after { content: ''; }
+.board.hiding .rem, .board.hiding .seat .shown, .board.hiding .bluffs .token { opacity: 0; transition: opacity .3s; }
+/* Cards: the name larger and the art a little smaller than on a seat. */
+.card-token .art.named { left: 26%; top: 20.5%; width: 48%; height: 48%; }
+.board.hiding .seat, .board.hiding .rem { pointer-events: none; }
+.btn.own-words { border-style: dashed; }
+.sheet-window.wide { width: min(700px, calc(100vw - 24px)); }
+/* Writing a message on the card: the box looks like the printed words and grows as you type. */
+.card-edit { display: block; width: min(1100px, calc(100vw - 48px)); max-width: none; padding: 8px 16px; resize: none; overflow: hidden;
+  border: 0; background: transparent; color: var(--text); text-align: center; caret-color: var(--accent); outline: none; }
+.card-edit::placeholder { color: #fff2dc4d; }
+/* The day's discussion timer */
+.day-timer { display: flex; align-items: center; justify-content: space-between; padding: 0; margin-bottom: 12px; }
+.day-timer .icon-btn { width: 36px; height: 36px; color: var(--inkMuted); }
+.day-timer .icon-btn:hover:not(:disabled) { color: var(--wine); }
+.timer-row { display: flex; align-items: center; }
+.timer-step { min-width: 36px; min-height: 36px; border: 0; border-radius: 8px; background: none; color: var(--inkMuted); font: 13px AtkinsonHyperlegible_400Regular, sans-serif; cursor: pointer; font-variant-numeric: tabular-nums; }
+.timer-step:hover:not(:disabled) { color: var(--wine); }
+.timer-step:hover:not(:disabled) { background: var(--paperInset); }
+.timer-step:disabled, .icon-btn:disabled { opacity: .4; cursor: default; }
+.day-timer .timer-reading { min-width: 96px; text-align: center; font: 32px/36px var(--bold); color: var(--ink); font-variant-numeric: tabular-nums; }
+.day-timer .timer-reading.up { color: #a32b20; }
+.time-up { margin: -4px 0 12px; text-align: center; color: #a32b20; font-family: var(--bold); }
+/* The counts beside the eye */
+.counts { top: 12px; display: flex; height: 48px; padding: 0 4px; pointer-events: auto; }
+.counts span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; padding: 0 6px; }
+.counts span + span { border-left: 1px solid #ffe1c230; }
+.counts b { font: 19px/20px var(--bold); font-variant-numeric: tabular-nums; }
+.counts small { font-size: 11px; line-height: 13px; color: var(--muted); white-space: nowrap; }
+.counts span:last-child b { color: var(--accent); }
+/* Back to the previous phase: only for mistakes, so it stays quiet. */
+.quiet-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; color: var(--inkMuted); font: 13px AtkinsonHyperlegible_400Regular, sans-serif; text-decoration: none; }
+.quiet-link:hover { color: var(--wine); text-decoration: underline; }
+/* The plaque: phase and clock reading open the panel; the key beside the clock starts, pauses or adds time. */
+.plaque .quick-reading { display: flex; align-items: center; gap: 6px; min-height: 34px; padding-top: 4px; margin-top: 2px; border-top: 1px solid #ffe1c230; }
+.plaque .quick-reading .timer-reading { font: 22px/26px var(--bold); font-variant-numeric: tabular-nums; }
+.plaque .quick-reading .timer-reading.up { color: var(--accent); }
+.quick-key { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 4px; border: 0; border-radius: 8px;
+  background: var(--parchment); color: var(--wine); cursor: pointer; }
+.quick-key:hover { filter: brightness(1.08); }
+.quick-key.running { background: var(--line); color: var(--text); }
+.quick-key.last { background: var(--accent); color: #331c1e; font: 14px var(--bold); }
+/* Bluffs still to choose before the first night */
+.well.wanted { border-color: var(--accent); box-shadow: inset 0 1px 4px #0005, 0 0 10px #ffb78180; animation: wanted 1.6s ease-in-out infinite alternate; }
+@keyframes wanted { to { box-shadow: inset 0 1px 4px #0005, 0 0 18px #ffb781cc; } }
+/* Setup checklist */
+.setup-lead { margin: 0 0 10px; font: 20px/24px var(--display); color: var(--ink); }
+.checklist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--parchmentShade); border-radius: 10px; overflow: hidden; }
+.checklist li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 12px; }
+.checklist li + li { border-top: 1px solid var(--parchmentShade); }
+.checklist li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.checklist b { font-size: 15px; line-height: 20px; color: var(--ink); }
+.checklist li > div > span { font-size: 13px; line-height: 18px; color: var(--inkMuted); }
+.checklist li.todo { background: color-mix(in srgb, var(--wine) 8%, transparent); }
+.checklist li.todo b { color: var(--wine); }
+.checklist li.skip { opacity: .6; }
+.checklist .quiet-link { margin: 0 0 0 4px; font-size: 13px; }
+.check { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: url(../assets/tokens/character_bg.webp) center / cover; }
+.check::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 1px 1px rgba(255,250,223,.45), inset 0 -1px 2px #24150877; }
+.check .icon { position: relative; z-index: 1; stroke-width: 2.1; }
+.check.done .icon { color: #2f6b34; }
+.check.todo .icon { color: var(--wine); stroke-width: 2.6; }
+.check.todo::after { box-shadow: inset 0 0 0 2px var(--wine), inset 0 1px 1px rgba(255,250,223,.45); }
+.check.time .icon { color: var(--ink); stroke-width: 1.8; }
+.check.skip .icon { color: var(--inkMuted); }
+.mini-bluffs { display: flex; gap: 2px; padding: 4px; border: 0; border-radius: 20px; background: none; cursor: pointer; }
+.mini-bluffs:hover { background: var(--paperInset); }
+.mini-stepper { display: flex; align-items: center; }
+.mini-stepper b { min-width: 44px; text-align: center; font: 15px var(--bold); font-variant-numeric: tabular-nums; }
+/* 1) A link in the setup checklist reads as one. */
+.checklist .quiet-link { color: var(--wine); text-decoration: underline; text-underline-offset: 2px; }
+/* Grimoire settings: two lists in the checklist style */
+.settings-list { margin-bottom: 18px; }
+.settings-list li > .segment.size, .settings-list li > .quiet-link { flex: none; }
+.settings-list li.go { padding: 0; }
+.settings-list li.go > :is(a, button) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 12px; color: inherit; text-decoration: none; cursor: pointer; }
+.settings-list li.go > :is(a, button):hover { background: var(--paperInset); }
+.settings-list li.go > :is(a, button) > .icon:last-child { flex: none; color: var(--inkMuted); }
+.settings-list li.go > :is(a, button) > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.settings-list li.go > button { border: 0; background: none; font: inherit; text-align: left; }
+.settings-list li.go > :is(a, button) > div > span { font-size: 13px; line-height: 18px; color: var(--inkMuted); }
+.settings-list li.go > :is(a, button) > div > b { font-size: 15px; line-height: 20px; color: var(--ink); }

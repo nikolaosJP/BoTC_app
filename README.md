@@ -3,6 +3,29 @@
 A lean, offline Storyteller grimoire for *Blood on the Clocktower*, in plain HTML, CSS and JavaScript.
 Open `index.html` in a browser; there is no build step, server or saved data.
 
+## Layout
+
+```
+index.html          the page: loads the stylesheets and scripts below, in order
+css/                one stylesheet per part (base, scenery, home, pages, board, sheets, draw, controls, night, chronicle, reference)
+js/core.js          constants, the in-memory state and helpers
+js/ui.js            icons, tokens, scenery and the page frame
+js/pages/           Home, New game, Scripts and History, the players' character sheet
+js/game/            the board, the Chronicle, night actions, the draw, the day timer
+js/reference.js     the rules reader and the character wiki
+js/overlays.js      sheets and menus
+js/drag.js          moving seats and reminders
+js/actions.js       what each button does
+js/main.js          routing, rendering and event wiring (loaded last)
+js/data/            character data, Storyteller notes and the wiki text
+js/lib/qr.js        the QR code encoder
+tools/make-data.mjs rebuilds js/data/characters.js, js/lib/qr.js and the copied art from a botcgrimoire checkout
+assets/             art, fonts and scenery
+```
+
+The scripts are plain scripts rather than ES modules, so the app still works when `index.html` is opened
+straight from disk. They share one global scope, which is why their order in `index.html` matters.
+
 ## Credits
 
 This app is a modified version of **[BotC Grimoire](https://github.com/btroussel/botcgrimoire)** by

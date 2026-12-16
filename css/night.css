@@ -1,0 +1,107 @@
+/* Night actions: the card beside the drawer. */
+
+/* ---- Night actions: the card beside the drawer */
+.action-card { position: absolute; z-index: 5; top: 72px; right: 272px; width: 320px; max-height: calc(100% - 196px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 12px; padding: 14px; color: var(--ink); border-radius: 12px;
+  background: url(../assets/paper/grain.png), var(--parchment); border: 1px solid var(--masthead); box-shadow: 0 4px 26px rgba(24,5,16,.36); }
+.action-card.enter { animation: sheet-in-side .18s cubic-bezier(.2,.72,.24,1); }
+@keyframes sheet-in-side { from { opacity: 0; transform: translateX(10px); } }
+.action-card header { display: flex; align-items: center; gap: 10px; }
+.action-card header img { width: 48px; height: 48px; object-fit: contain; }
+.action-card header div { flex: 1; display: flex; flex-direction: column; }
+.action-card header b { font: 22px/26px var(--display); }
+.action-card header small { color: var(--inkMuted); font-size: 13px; }
+.action-card .icon-btn { color: var(--inkMuted); width: 36px; height: 36px; }
+.action-card .icon-btn:hover { background: var(--paperInset); color: var(--wine); }
+.act-text { margin: 0; font-size: 14px; line-height: 20px; }
+.act-group { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--parchmentShade); }
+.act-group h4 { margin: 0 0 2px; font: 12px/14px var(--bold); letter-spacing: .08em; text-transform: uppercase; }
+.act-group h4 small { margin-left: 6px; font: 12px AtkinsonHyperlegible_400Regular, sans-serif; letter-spacing: 0; text-transform: none; color: var(--inkMuted); }
+.act-group > .btn { justify-content: flex-start; }
+.act-rem { display: flex; align-items: center; gap: 10px; padding: 4px; border-radius: 10px; }
+.act-rem.armed { background: color-mix(in srgb, var(--wine) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wine) 40%, transparent); }
+.act-token { padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.act-token:hover:not(:disabled) .token { filter: brightness(1.08); }
+.act-token:disabled { opacity: .5; cursor: default; }
+.act-rem.armed .act-token .token { outline: 3px solid var(--wine); outline-offset: 2px; }
+.act-rem > span { display: flex; flex-wrap: wrap; gap: 4px; }
+.act-rem small { color: var(--inkMuted); }
+.placed { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid var(--parchmentShade); border-radius: 12px; background: var(--paperInset); color: var(--ink); font-size: 13px; cursor: pointer; }
+.placed:hover { border-color: var(--wine); color: var(--wine); }
+.ref { position: relative; }
+/* Placing: the seats wait for a tap. */
+.seat.target::before { content: ''; position: absolute; z-index: 2; inset: -2px; translate: 0 calc(var(--s) * .0125); border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 3px var(--accent), 0 0 18px #ffb781aa; animation: target-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes target-pulse { to { box-shadow: 0 0 0 3px var(--accent), 0 0 30px #ffb781dd; } }
+.seat.target { cursor: copy; }
+.place-banner { position: absolute; z-index: 6; top: 14px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+  border-radius: 24px; background: var(--masthead); border: 1px solid var(--accent); color: var(--text); font-size: 14px; box-shadow: 0 2px 10px #0008; }
+.place-banner span { color: var(--muted); }
+.place-banner .link { color: var(--accent); margin-left: 6px; }
+/* 1) The card's hint stays out of the way. */
+.card-view .card-hint { font-size: 14px; color: #dbc6bd99; letter-spacing: .02em; }
+.card-words.huge { font-size: clamp(120px, 22vw, 240px); line-height: 1; max-width: none; }
+/* 2) Showing from a night step */
+.act-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.act-row > small { width: 100%; color: var(--inkMuted); font-size: 12px; }
+.chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 34px; height: 34px; padding: 0 10px; border: 1px solid var(--fieldEdge);
+  border-radius: 8px; background: transparent; color: var(--wine); font: 14px var(--bold); cursor: pointer; font-variant-numeric: tabular-nums; }
+.chip:hover { background: var(--paperInset); }
+/* 3) Settings rows and the board's gear */
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 6px 0 14px; }
+.setting-row > span:first-child { display: flex; flex-direction: column; }
+.setting-row small { color: var(--inkMuted); font-size: 13px; }
+.segment.size { display: inline-flex; margin: 0; }
+.corner.tl3 { left: 128px; }
+/* The step's card: what the character does, then what to do tonight. */
+.act-ability, .act-tonight { display: flex; flex-direction: column; gap: 3px; }
+.act-ability h4, .act-tonight h4 { margin: 0; font: 12px/14px var(--bold); letter-spacing: .08em; text-transform: uppercase; color: var(--inkMuted); }
+.act-ability p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink); }
+.act-ability .believes { margin-top: 6px; color: var(--inkMuted); }
+.act-tonight .act-text { color: var(--ink); }
+/* The main exceptions, as a short list */
+.notes { display: flex; flex-direction: column; gap: 4px; }
+.notes > span { position: relative; padding-left: 14px; font-size: 13px; line-height: 18px; color: var(--inkMuted); }
+.notes > span::before { content: ''; position: absolute; left: 3px; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--wine); }
+.ref .notes { grid-column: 1 / -1; margin: 4px 0 4px; }
+/* Reminders and badges fade rather than pop when the grimoire is shown again. */
+.board .rem, .board .seat .shown, .board .bluffs .token { transition: opacity .45s ease; }
+.board.revealing .rem, .board.revealing .seat .shown, .board.revealing .bluffs .token { opacity: 0; }
+/* Setup before the first night: a small reminder disc marks what still needs placing. */
+.prep-badge { position: absolute; z-index: 3; left: 6%; top: 6%; width: 18px; height: 18px; border-radius: 50%; pointer-events: none;
+  background: url(../assets/tokens/reminder_bg.webp) center / cover; }
+.prep-badge::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #efe6d290; }
+.prep-star { position: relative; display: inline-block; width: 12px; height: 12px; margin-left: 6px; vertical-align: 0; border-radius: 50%;
+  background: url(../assets/tokens/reminder_bg.webp) center / cover; opacity: .35; }
+.prep-star.due { opacity: 1; box-shadow: 0 0 0 1px #efe6d2, 0 1px 2px #0005; }
+.prep-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.prep { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.prep img { width: 26px; height: 26px; object-fit: contain; }
+.checklist li .prep b { margin-right: 2px; font-size: 14px; color: var(--ink); }
+.prep .chip { height: 28px; font-size: 13px; }
+.prep small { color: var(--inkMuted); }
+.prep-chip { display: inline-flex; align-items: center; height: 28px; border-radius: 8px; background: #35673522; color: #2f6b34; font-size: 13px; }
+.prep-chip button { display: inline-flex; align-items: center; gap: 4px; height: 100%; padding: 0 4px 0 8px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.prep-chip button:hover { text-decoration: underline; }
+.prep-chip .x { padding: 0 7px 0 3px; opacity: .7; }
+.prep-chip .x:hover { opacity: 1; color: var(--wine); text-decoration: none; }
+/* Reminders of the selected character */
+.act-row .btn.marked { gap: 8px; padding-left: 6px; }
+.act-row .btn.marked small { color: var(--inkMuted); font-family: AtkinsonHyperlegible_400Regular, sans-serif; }
+.act-row .quiet-link { margin: 0 0 0 4px; font-size: 13px; }
+/* The selected character's reminders: a ring hugging the disc itself. */
+.rem { line-height: 0; }
+.rem.lit { z-index: 2; }
+.rem.lit .token::after { content: ''; position: absolute; inset: -2px; translate: 0 calc(var(--s) * .0125); border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 12px #ffb781cc; animation: target-pulse 1.2s ease-in-out infinite alternate; }
+/* A step already done tonight: greyed out, still there to reopen. */
+.ref.done > img { opacity: .4; filter: grayscale(1); }
+.ref.done > span, .ref.done > span b { color: var(--inkMuted); opacity: .6; }
+.prep-ability { flex-basis: 100%; padding-left: 32px; margin-top: -2px; font-size: 12px; line-height: 16px; color: var(--inkMuted); }
+.act-none { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--paperInset); color: var(--inkMuted); font-size: 13px; line-height: 18px; }
+.act-none .icon { flex: none; color: var(--inkMuted); }
+.act-row .act-none { width: 100%; }
+/* Night card: the same quiet way into the wiki */
+.act-ability .wiki-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 0; border: 0; background: none; font-family: inherit; font-size: 12.5px; line-height: 16px; color: var(--inkMuted);
+  text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; cursor: pointer; }
+.act-ability .wiki-link:hover { color: var(--wine); }

@@ -1,0 +1,37 @@
+/* The rules reader and the character wiki. */
+
+/* The rules explanation, to read out */
+.rules-read { max-width: 640px; margin: 0 auto; color: var(--ink); font-size: 16px; line-height: 25px; }
+.rules-read p { margin: 0 0 14px; text-align: left; }
+.rules-read .rules-head { margin: 22px 0 10px; font: 21px/1.2 var(--display, var(--bold)); color: var(--wine); }
+.rules-read .rules-head:first-of-type { margin-top: 8px; }
+.rules-read .stage-note { font-size: 14px; line-height: 20px; font-style: italic; color: var(--inkMuted, #6b5a4a); border-left: 2px solid var(--wine); padding-left: 10px; }
+.rules-read ul, .rules-read ol { margin: 0 0 14px; padding-left: 24px; }
+.rules-read li + li { margin-top: 6px; }
+.rules-read ol.four li::marker { color: var(--wine); font-family: var(--bold); }
+.rules-read ol.four b { color: var(--wine); }
+.sheet-body > .rules-links { max-width: 640px; margin: 8px auto 0; }
+.rules-links { margin-top: 12px; }
+.bio li.k-end span { font-family: var(--bold); color: var(--wine); }
+/* The character wiki */
+.wiki-eds { margin: 0 0 14px; }
+.wiki-page { max-width: 680px; margin: 0 auto; }
+.wiki-top { display: flex; align-items: center; gap: 18px; margin-bottom: 6px; }
+.wiki-top .token { flex: none; }
+.wiki-top h2 { margin: 0; font: 30px/34px var(--display); font-weight: normal; color: var(--ink); }
+.wiki-top .label { display: block; margin: 2px 0 6px; }
+.wiki-ability { margin: 0; color: var(--ink); font-size: 15px; line-height: 21px; font-style: italic; }
+.wiki-page .rules-read { max-width: none; }
+.wiki-page .rules-read ul { padding-left: 20px; }
+.wiki-page .rules-read ul.steps { list-style: decimal; }
+.wiki-page .rules-read ul.steps li::marker { color: var(--wine); font-family: var(--bold); }
+.wiki-page .side { color: var(--wine); }
+.wiki-lists[hidden], [data-wiki-list][hidden] { display: none; }
+/* The wiki draws only what is on screen */
+.wiki-lists .grid-item, .wiki-lists .label { content-visibility: auto; contain-intrinsic-size: auto 92px; }
+.wiki-page .rules-read > * { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+/* The wiki: names in their team's colour */
+.wiki-page .ink { font-weight: 600; }
+.wiki-page .ink.townsfolk, .wiki-page .ink.outsider { color: var(--good); }
+.wiki-page .ink.minion, .wiki-page .ink.demon { color: var(--evil); }
+.wiki-page .ink.traveller { color: #57184c; }

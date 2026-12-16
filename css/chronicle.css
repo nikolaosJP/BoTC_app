@@ -1,0 +1,31 @@
+/* The Chronicle, and past games in History. */
+
+/* ---- Chronicle */
+.bio-drawer .drawer-body { padding: 4px 0 80px; }
+.bio-tools { display: flex; gap: 4px; align-items: center; padding: 8px 10px 4px; }
+.bio-tools .field { flex: 1; min-height: 36px; margin: 0; padding: 6px 10px; font-size: 13px; }
+.bio-phase { margin: 12px 12px 4px !important; font: 15px/18px var(--display) !important; color: var(--wine); letter-spacing: 0; }
+.bio { list-style: none; margin: 0; padding: 0 6px 0 12px; }
+.bio li { position: relative; display: flex; align-items: flex-start; gap: 4px; padding: 3px 0 3px 12px; font-size: 13px; line-height: 17px; color: var(--ink); }
+.bio li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--parchmentShade); }
+.bio li span { flex: 1; }
+.bio li.k-death::before, .bio li.k-exec::before { background: var(--wine); }
+.bio li.k-death span, .bio li.k-exec span { font-family: var(--bold); }
+.bio li.k-note span { font-style: italic; color: var(--inkMuted); }
+.bio li.k-cast span { color: var(--inkMuted); }
+.bio li.k-shown span { color: var(--inkMuted); }
+.bio .x { flex: none; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--inkMuted); cursor: pointer; opacity: 0; }
+.bio li:hover .x, .bio .x:focus-visible { opacity: 1; }
+.bio .x:hover { color: var(--wine); background: var(--paperInset); }
+.bio-empty { margin: 0 12px; font-size: 13px; color: var(--inkMuted); }
+/* History: a past game opens to its biography. */
+.past-game { border-bottom: 1px solid var(--parchmentShade); }
+.past-game > summary { list-style: none; cursor: pointer; border-bottom: 0; }
+.past-game > summary::-webkit-details-marker { display: none; }
+.past-game .open-bio { display: flex; align-items: center; gap: 4px; color: var(--wine); font: 13px var(--bold); }
+.past-game[open] .open-bio .icon { transform: rotate(180deg); }
+.past-bio { padding: 0 12px 16px 108px; }
+.past-bio .bio-phase { margin-left: 0 !important; }
+.bio li.k-learned span { color: var(--ink); }
+.bio li.k-learned::before { background: #0064ac; }
+.action-card .learned { margin: 0; min-height: 36px; padding: 6px 10px; font-size: 14px; }
