@@ -16,14 +16,13 @@ function sheetView(arg, extra) {
   }).join('');
   return page(name, `<div class="script-head"><img src="${custom ? 'assets/editions/custom.webp' : logo(arg)}" alt=""><span><b>${esc(name)}</b><span>Character sheet</span></span></div>${teams}`, { full: false });
 }
-const WIKI_EDITION = { tb: 'Trouble_Brewing', bmr: 'Bad_Moon_Rising', snv: 'Sects_%26_Violets' };
-// Where the QR code leads: this app's sheet page, when the app has a web address. Opened from a
-// file, the app isn't reachable from a phone, so an edition falls back to its page on the wiki.
+// Where the QR code leads: this app's sheet page, on the address it is served from, or on SITE when
+// it runs from a file or from this computer, which phones can't reach.
 function sheetLink(edition) {
   const sc = script(edition);
   const hash = DATA.editions[edition] ? `#/sheet/${edition}` : `#/sheet/~${sc.roles.join('.')}/${encodeURIComponent(sc.name)}`;
-  if (location.protocol !== 'file:') return { url: `${location.origin}${location.pathname}${hash}` };
-  return { url: WIKI_EDITION[edition] ? `https://wiki.bloodontheclocktower.com/${WIKI_EDITION[edition]}` : null, local: true };
+  const local = location.protocol === 'file:' || /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(location.hostname);
+  return local ? `${SITE}${hash}` : `${location.origin}${location.pathname}${hash}`;
 }
 // A QR code as an SVG: one path, a row of dark modules at a time.
 function qrSvg(text) {

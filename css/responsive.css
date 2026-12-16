@@ -1,0 +1,30 @@
+/* Screen sizes. The board's frame is worked out in boardFrame (js/game/board.js), which marks the
+   board's controls .phone below 700px wide, and .card-over when the night card lies over the seats. */
+
+/* Phones held upright: the drawer and the night card open over the board, under the top controls,
+   with the phase plaque still in reach above them. */
+.board-ui.phone .rail.open .tabs { margin-top: 0; padding-top: 0; justify-content: center; }
+.board-ui.phone .drawer { position: absolute; top: var(--bar); right: 44px; bottom: 0; width: min(340px, calc(100vw - 52px)); margin-top: 0; }
+.board-ui.phone .action-card { top: var(--bar); right: 44px; width: min(340px, calc(100vw - 52px)); max-height: calc(100% - var(--bar) - 8px); }
+.board-ui.phone .plaque { z-index: 5; width: clamp(136px, calc(100vw - 224px), 160px); }
+.board-ui.phone .plaque .phase b { white-space: nowrap; }
+@media (max-width: 380px) { .board-ui.phone .plaque .time { display: none; } }
+.board-ui.phone .well { width: 46px; height: 46px; }
+
+/* While a player is being tapped, a night card or a drawer lying over the seats steps aside. */
+.board-ui.card-over.placing .action-card, .board-ui.phone.placing .drawer { visibility: hidden; }
+.place-banner { width: max-content; flex-wrap: wrap; justify-content: center; text-align: center; row-gap: 0; }
+
+/* Short screens, such as phones on their side: index tabs small enough to fit the height. */
+@media (max-height: 600px) {
+  .tabs { gap: 4px; }
+  .tab { padding: 8px 7px; font-size: 11px; letter-spacing: .04em; }
+  .rail.open .tabs { margin-top: 0; padding-top: 0; justify-content: center; }
+}
+
+/* A narrow sheet: Grimoire settings puts the size choice under its label. */
+@media (max-width: 480px) {
+  .settings-list li:has(> .segment) { flex-wrap: wrap; }
+  .settings-list li:has(> .segment) > div { flex-basis: calc(100% - 44px); }
+  .settings-list li > .segment.size { margin: 0 0 0 44px; }
+}

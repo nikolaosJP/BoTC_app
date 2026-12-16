@@ -13,6 +13,9 @@ const COUNTS = {
   5: [3, 0, 1, 1], 6: [3, 1, 1, 1], 7: [5, 0, 1, 1], 8: [5, 1, 1, 1], 9: [5, 2, 1, 1], 10: [7, 0, 2, 1],
   11: [7, 1, 2, 1], 12: [7, 2, 2, 1], 13: [9, 0, 3, 1], 14: [9, 1, 3, 1], 15: [9, 2, 3, 1],
 };
+// Where the app lives on the web. A copy opened from a file, or from this computer, can't be reached
+// from a phone, so its QR codes lead here.
+const SITE = 'https://nikolaosjp.github.io/BoTC_app/';
 const THEMES = {
   village: { name: 'The village', velvet: 'burgundy', cloth: '#551728' },
   belfry: { name: 'The bell tower', velvet: 'midnight', cloth: '#17283e' },

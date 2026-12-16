@@ -7,7 +7,8 @@ Open `index.html` in a browser; there is no build step, server or saved data.
 
 ```
 index.html          the page: loads the stylesheets and scripts below, in order
-css/                one stylesheet per part (base, scenery, home, pages, board, sheets, draw, controls, night, chronicle, reference)
+css/                one stylesheet per part (base, scenery, home, pages, board, sheets, draw, controls, night, chronicle,
+                    reference), then responsive.css for phones, tablets and short screens
 js/core.js          constants, the in-memory state and helpers
 js/ui.js            icons, tokens, scenery and the page frame
 js/pages/           Home, New game, Scripts and History, the players' character sheet

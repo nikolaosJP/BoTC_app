@@ -30,7 +30,7 @@ function overlayView() {
       ${isDay(g) && !st.dead ? item('execute', 'flag', 'Executed') : ''}${item('death', 'skull', st.dead ? 'Mark alive' : 'Mark dead')}${st.dead ? item('ghost', 'players', st.ghost ? 'Use ghost vote' : 'Return ghost vote') : ''}</div>`;
   }
   if (ui.eyemenu) {
-    return `<div class="scrim clear" data-a="close"></div><div class="menu" style="top:68px;right:${(ui.drawer ? 260 : 44) + 12}px">
+    return `<div class="scrim clear" data-a="close"></div><div class="menu" style="top:${(lastFrame?.eyeTop ?? 12) + 56}px;right:${lastFrame?.right ?? 56}px">
       <button type="button" data-a="togglehide">${icon(g.hidden ? 'show' : 'hide', 18)}${g.hidden ? 'Show the grimoire' : 'Hide the grimoire'}</button>
       <button type="button" data-a="pickcard">${icon('character', 18)}Show a card</button></div>`;
   }
@@ -79,14 +79,9 @@ const SHEETS = {
   },
   qr() {
     // From a script page (page), or from Grimoire settings during a game.
-    const sh = S.ui.sheet, edition = sh.edition ?? S.game.edition, sc = script(edition), link = sheetLink(edition);
-    const note = link.local ? `<p class="qr-note">${icon('info', 16)}<span>${link.url
-      ? 'This copy runs from a file on this computer, which phones can\'t open, so the code leads to this edition on the official wiki for now. Once the app has a web address, it leads to the app\'s own character sheet.'
-      : 'This copy runs from a file on this computer, which phones can\'t open. Once the app has a web address, this code will lead to the character sheet for this script.'}</span></p>` : '';
-    return sheet('Character sheet', `<div class="qr-box">${link.url ? qrSvg(link.url) : `<div class="qr-none">${icon('qr', 40)}</div>`}
-      <b>${esc(sc.name)}</b>${link.url ? `<small>${esc(link.url)}</small>` : ''}</div>${note}`, {
-      footer: `${sh.page ? '<button type="button" class="btn" data-a="close">Done</button>' : `<button type="button" class="btn" data-a="boardsettings">${icon('back', 18)}Grimoire settings</button>`}${link.url && !link.local
-        ? `<a class="btn primary" href="${esc(link.url)}" target="_blank" rel="noopener">Open the sheet</a>` : sh.page ? '' : '<button type="button" class="btn primary" data-a="close">Done</button>'}`,
+    const sh = S.ui.sheet, edition = sh.edition ?? S.game.edition, sc = script(edition), url = sheetLink(edition);
+    return sheet('Character sheet', `<div class="qr-box">${qrSvg(url)}<b>${esc(sc.name)}</b><small>${esc(url)}</small></div>`, {
+      footer: `${sh.page ? '<button type="button" class="btn" data-a="close">Done</button>' : `<button type="button" class="btn" data-a="boardsettings">${icon('back', 18)}Grimoire settings</button>`}<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">Open the sheet</a>`,
     });
   },
   rules() {
