@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 390 800" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="lit"><stop stop-color="#f5866d" stop-opacity=".36"/><stop offset="1" stop-color="#f7785a" stop-opacity="0"/></linearGradient>
+    <path id="cloud" d="M-50 0L42 -2 89-9 68-4 129-5 191-2 137 0 93-1 48 4 24 3Z"/>
+    <g id="east" fill="url(#lit)">
+      <use href="#cloud" y="164"/>
+      <use href="#cloud" transform="translate(-28 180) scale(.8 .4)"/>
+      <use href="#cloud" transform="translate(-33 251) scale(.74 .8)"/>
+      <use href="#cloud" transform="translate(-43 359) scale(.7 .4)"/>
+      <use href="#cloud" transform="translate(-61 514) scale(.89 .65)"/>
+    </g>
+  </defs>
+  <use href="#east"/>
+  <use href="#east" transform="translate(390 -24) scale(-1 1)"/>
+</svg>
