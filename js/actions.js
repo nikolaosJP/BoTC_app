@@ -168,6 +168,7 @@ const ACTIONS = {
   timersub() { changeTimer('sub'); },
   timerlast() { changeTimer('last'); },
   eyemenu() { close(); S.ui.eyemenu = true; },
+  moremenu() { close(); S.ui.moremenu = true; },
   togglehide() {
     const g = S.game;
     g.hidden = !g.hidden;

@@ -30,9 +30,16 @@ function overlayView() {
       ${isDay(g) && !st.dead ? item('execute', 'flag', 'Executed') : ''}${item('death', 'skull', st.dead ? 'Mark alive' : 'Mark dead')}${st.dead ? item('ghost', 'players', st.ghost ? 'Use ghost vote' : 'Return ghost vote') : ''}</div>`;
   }
   if (ui.eyemenu) {
-    return `<div class="scrim clear" data-a="close"></div><div class="menu" style="top:${(lastFrame?.eyeTop ?? 12) + 56}px;right:${lastFrame?.right ?? 56}px">
+    return `<div class="scrim clear" data-a="close"></div><div class="menu" style="top:66px;right:62px">
       <button type="button" data-a="togglehide">${icon(g.hidden ? 'show' : 'hide', 18)}${g.hidden ? 'Show the grimoire' : 'Hide the grimoire'}</button>
       <button type="button" data-a="pickcard">${icon('character', 18)}Show a card</button></div>`;
+  }
+  // More, beside the eye: the Grimoire's settings, ending the game, and the way home.
+  if (ui.moremenu) {
+    return `<div class="scrim clear" data-a="close"></div><div class="menu" style="top:66px;right:12px">
+      <button type="button" data-a="boardsettings">${icon('settings', 18)}Grimoire settings</button>
+      <button type="button" data-a="endgame">${icon('flag', 18)}End game</button><hr>
+      <button type="button" data-a="home">${icon('home', 18)}Home</button></div>`;
   }
   if (ui.sheet) return SHEETS[ui.sheet.type]();
   // While a reminder is being placed the panel steps aside, so every seat can be tapped.

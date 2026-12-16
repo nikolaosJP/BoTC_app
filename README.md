@@ -12,7 +12,8 @@ css/                one stylesheet per part (base, scenery, home, pages, board, 
 js/core.js          constants, the in-memory state and helpers
 js/ui.js            icons, tokens, scenery and the page frame
 js/pages/           Home, New game, Scripts and History, the players' character sheet
-js/game/            the board, the Chronicle, night actions, the draw, the day timer
+js/game/            the board and where its seats go (layout.js, after the original), the Chronicle,
+                    night actions, the draw, the day timer
 js/reference.js     the rules reader and the character wiki
 js/overlays.js      sheets and menus
 js/drag.js          moving seats and reminders

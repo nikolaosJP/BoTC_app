@@ -1,26 +1,28 @@
-/* Screen sizes. The board's frame is worked out in boardFrame (js/game/board.js), which marks the
-   board's controls .phone below 700px wide, and .card-over when the night card lies over the seats. */
+/* Screen sizes. The board's frame is worked out in boardFrame (js/game/board.js) after the original
+   app's rules, which marks the board's controls .phone under 768 px wide, .short under 560 px tall,
+   .icon-tabs when the tabs' words don't fit, and .card-over when the night card lies over the seats. */
 
-/* Phones held upright: the drawer and the night card open over the board, under the top controls,
-   with the phase plaque still in reach above them. */
-.board-ui.phone .rail.open .tabs { margin-top: 0; padding-top: 0; justify-content: center; }
-.board-ui.phone .drawer { position: absolute; top: var(--bar); right: 44px; bottom: 0; width: min(340px, calc(100vw - 52px)); margin-top: 0; }
-.board-ui.phone .action-card { top: var(--bar); right: 44px; width: min(340px, calc(100vw - 52px)); max-height: calc(100% - var(--bar) - 8px); }
-.board-ui.phone .plaque { z-index: 5; width: clamp(136px, calc(100vw - 224px), 160px); }
-.board-ui.phone .plaque .phase b { white-space: nowrap; }
-@media (max-width: 380px) { .board-ui.phone .plaque .time { display: none; } }
+/* Phones: smaller bluffs, and the night card comes up from the foot, full width, over the plaque. */
 .board-ui.phone .well { width: 46px; height: 46px; }
+.board-ui.phone .action-card { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; border-radius: 14px 14px 0 0; z-index: 6; }
+@media (max-width: 379px) { .plaque .counts { font-size: 11px; } .plaque .phase .time { display: none; } }
 
-/* While a player is being tapped, a night card or a drawer lying over the seats steps aside. */
-.board-ui.card-over.placing .action-card, .board-ui.phone.placing .drawer { visibility: hidden; }
+/* Short windows: the bluffs lose their title, and the tabs turn to icons from the top. */
+.board-ui.short .bluffs small { display: none; }
+.tab-icon { display: none; }
+.board-ui.icon-tabs .tabs { justify-content: flex-start; padding-bottom: 0; }
+.board-ui.icon-tabs .tab { writing-mode: horizontal-tb; rotate: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 8px 0 0 8px; }
+.board-ui.icon-tabs .tab-word { display: none; }
+.board-ui.icon-tabs .tab-icon { display: grid; place-items: center; position: relative; }
+.tab-icon sup { position: absolute; right: -6px; bottom: -4px; font: 11px/12px var(--bold); color: var(--ink); }
+
+/* While a player is tapped, a night card or a drawer lying over the seats steps aside. */
+.board-ui.card-over.placing .action-card, .board-ui.placing .rail.open:not(.docked) { visibility: hidden; }
+.board-ui.banner-foot :is(.plaque, .bluffs) { visibility: hidden; }
 .place-banner { width: max-content; flex-wrap: wrap; justify-content: center; text-align: center; row-gap: 0; }
 
-/* Short screens, such as phones on their side: index tabs small enough to fit the height. */
-@media (max-height: 600px) {
-  .tabs { gap: 4px; }
-  .tab { padding: 8px 7px; font-size: 11px; letter-spacing: .04em; }
-  .rail.open .tabs { margin-top: 0; padding-top: 0; justify-content: center; }
-}
+/* Seats under 64 px print their names at the label size, as in the original. */
+.ring.small-names .seat-name { font-size: 12px; line-height: 14px; }
 
 /* A narrow sheet: Grimoire settings puts the size choice under its label. */
 @media (max-width: 480px) {

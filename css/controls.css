@@ -2,10 +2,6 @@
 
 .seat.face-down { cursor: default; }
 .bluffs button:disabled { cursor: default; }
-/* Corner buttons on the board keep the original's plaque box. */
-button.corner.board-block { background: var(--plaque); border: 1px solid #ffe1c252; }
-button.corner.board-block:hover:not(:disabled) { background: color-mix(in srgb, var(--felt) 80%, #fff 8%); }
-button.corner.board-block.armed { border-color: var(--accent); }
 .sheet-body .end-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; }
 /* Hiding the grimoire turns each seat's token over. */
 .flipper { position: relative; display: block; width: var(--s); height: var(--s); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.42,.08,.32,1) var(--d, 0ms); }
@@ -36,13 +32,6 @@ button.corner.board-block.armed { border-color: var(--accent); }
 .day-timer .timer-reading { min-width: 96px; text-align: center; font: 32px/36px var(--bold); color: var(--ink); font-variant-numeric: tabular-nums; }
 .day-timer .timer-reading.up { color: #a32b20; }
 .time-up { margin: -4px 0 12px; text-align: center; color: #a32b20; font-family: var(--bold); }
-/* The counts beside the eye */
-.counts { top: 12px; display: flex; height: 48px; padding: 0 4px; pointer-events: auto; }
-.counts span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; padding: 0 6px; }
-.counts span + span { border-left: 1px solid #ffe1c230; }
-.counts b { font: 19px/20px var(--bold); font-variant-numeric: tabular-nums; }
-.counts small { font-size: 11px; line-height: 13px; color: var(--muted); white-space: nowrap; }
-.counts span:last-child b { color: var(--accent); }
 /* Back to the previous phase: only for mistakes, so it stays quiet. */
 .quiet-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; color: var(--inkMuted); font: 13px AtkinsonHyperlegible_400Regular, sans-serif; text-decoration: none; }
 .quiet-link:hover { color: var(--wine); text-decoration: underline; }

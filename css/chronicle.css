@@ -1,7 +1,7 @@
 /* The Chronicle, and past games in History. */
 
 /* ---- Chronicle */
-.bio-drawer .drawer-body { padding: 4px 0 80px; }
+.bio-drawer .drawer-body { padding: 4px 0 var(--clearance, 80px); }
 .bio-tools { display: flex; gap: 4px; align-items: center; padding: 8px 10px 4px; }
 .bio-tools .field { flex: 1; min-height: 36px; margin: 0; padding: 6px 10px; font-size: 13px; }
 .bio-phase { margin: 12px 12px 4px !important; font: 15px/18px var(--display) !important; color: var(--wine); letter-spacing: 0; }

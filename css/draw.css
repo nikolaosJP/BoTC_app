@@ -52,4 +52,3 @@ button.back { border: 0; background: none; cursor: pointer; }
 .sheet-body > p.muted:not(:last-child) { margin-top: 0; }
 .sheet-body > .muted + .btn { margin-top: 4px; }
 /* The hidden grimoire */
-.corner.tr.armed { border-color: var(--accent); color: var(--accent); }

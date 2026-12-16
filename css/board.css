@@ -6,28 +6,39 @@
 .velvet img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .42; }
 .velvet::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 44%, transparent 14%, rgba(19,5,16,.22) 63%, rgba(14,3,13,.65) 100%); }
 .board-ui { position: absolute; inset: 0; }
-.ring { position: absolute; top: 0; bottom: 0; left: 0; }
+/* The seats' band: under the top corners and above an upright board's foot. It scrolls when a
+   short or crowded board keeps its seats readable rather than shrinking them. */
+.ring-scroll { position: absolute; z-index: 1; left: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.ring { position: absolute; top: 0; }
 .seat { position: absolute; translate: -50% -50%; width: var(--s); height: var(--s); border-radius: 50%; cursor: pointer; transition: transform .11s; }
 .seat:active { transform: scale(.96); }
 .seat.sel .token::after { content: ''; position: absolute; inset: -4px; translate: 0 calc(var(--s) * .0125); border-radius: 50%; border: 3px solid var(--accent); box-shadow: 0 0 14px #ffb78188; }
-.seat-name { position: absolute; left: 50%; top: calc(100% + 5px); translate: -50% 0; max-width: calc(var(--s) + 40px); overflow: hidden; text-overflow: ellipsis;
+.seat-name { position: absolute; left: 50%; top: calc(100% + 2px); translate: -50% 0; max-width: calc(var(--s) + 16px); overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; font: 14px/16px var(--bold); color: var(--text); text-shadow: 0 1px 2px #1a0710, 0 1px 6px #1a0710; pointer-events: none; }
 .seat .ghost { position: absolute; left: 50%; top: -5%; width: max(16px, calc(var(--s) * .3)); translate: -50% 0; filter: drop-shadow(0 2px 6px rgba(0,0,0,.55)); }
 .rem { position: absolute; translate: -50% -50%; cursor: pointer; z-index: 1; }
 .rem:hover { filter: brightness(1.1); }
 .board-block { position: absolute; z-index: 3; color: var(--text); background: var(--plaque); border: 1px solid #ffe1c252; border-radius: 8px; box-shadow: 0 2px 8px #17051130; }
+/* Two groups of corner keys: Undo and Redo top left, the eye and More top right. */
 .corner { top: 12px; display: flex; }
 .corner.tl { left: 12px; }
-.corner.tl2 { left: 70px; }
-.corner button, button.corner { display: grid; place-items: center; width: 48px; height: 48px; border: 0; background: none; color: var(--text); cursor: pointer; border-radius: 8px; }
-.corner button:hover:not(:disabled), button.corner:hover:not(:disabled) { background: #ffffff12; }
-button.corner:disabled { cursor: default; }
-button.corner:disabled .icon { opacity: .4; }
+.corner.tr { right: 12px; }
+.corner button + button { border-left: 1px solid #ffe1c230; border-radius: 0 8px 8px 0; }
+.corner button:first-child:not(:last-child) { border-radius: 8px 0 0 8px; }
+.corner button:disabled { cursor: default; }
+.corner button:disabled .icon { opacity: .4; }
+.corner button.armed { color: var(--accent); }
+.corner button { display: grid; place-items: center; width: 48px; height: 48px; border: 0; background: none; color: var(--text); cursor: pointer; border-radius: 8px; }
+.corner button:hover:not(:disabled) { background: #ffffff12; }
 .bluffs { position: absolute; z-index: 3; left: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .bluffs small { font: 12px/14px var(--bold); color: var(--text); text-shadow: 0 1px 3px #000; }
 .bluffs button { display: flex; padding: 0; border: 0; background: none; cursor: pointer; }
 .well { display: grid; place-items: center; width: 62px; height: 62px; margin-left: 2px; border-radius: 50%; border: 1px solid #ffddbd91; background: #0d07102b; box-shadow: inset 0 1px 4px #0005; }
-.plaque { bottom: 12px; display: flex; flex-direction: column; width: 160px; padding: 0; }
+/* The phase plaque keeps the board's lower right corner, over the drawer's foot when it is out. */
+.plaque { z-index: 5; bottom: 12px; right: 12px; display: flex; flex-direction: column; width: var(--plaque-width, 160px); padding: 0; }
+.plaque .phase { white-space: nowrap; }
+.plaque .phase b { min-width: 0; }
+.plaque .counts { display: block; font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plaque-main { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: inherit; text-align: left; cursor: pointer; }
 .plaque-main:hover { background: #ffffff12; }
 .plaque .phase { display: flex; align-items: center; gap: 6px; }
@@ -36,9 +47,9 @@ button.corner:disabled .icon { opacity: .4; }
 .plaque .time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* The index tabs on the right edge and the drawer they open. */
-.rail { position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; display: flex; pointer-events: none; }
-.tabs { display: flex; flex-direction: column; justify-content: center; gap: 6px; width: 44px; pointer-events: auto; }
-.rail.open .tabs { margin-top: 64px; justify-content: flex-start; padding-top: 180px; }
+/* The index tabs and their drawer start under the top corners. The tabs centre above the plaque. */
+.rail { position: absolute; z-index: 4; top: 70px; right: 0; bottom: 0; display: flex; pointer-events: none; }
+.tabs { display: flex; flex-direction: column; justify-content: center; gap: 6px; width: 44px; padding-bottom: var(--clearance, 0px); pointer-events: auto; }
 .tab {
   writing-mode: vertical-rl; rotate: 180deg; padding: 14px 10px; border: 0; cursor: pointer; text-transform: uppercase;
   font: 13px/16px var(--bold); letter-spacing: .08em; color: var(--wine); background: url(../assets/paper/grain.png), var(--parchmentShade);
@@ -46,12 +57,12 @@ button.corner:disabled .icon { opacity: .4; }
 }
 .tab:hover { opacity: 1; }
 .tab.on { background: url(../assets/paper/grain.png), var(--parchment); opacity: 1; }
-.drawer { width: 216px; margin-top: 70px; display: flex; flex-direction: column; pointer-events: auto; color: var(--ink);
+.drawer { width: var(--drawer, 192px); display: flex; flex-direction: column; pointer-events: auto; color: var(--ink);
   background: url(../assets/paper/grain.png), var(--parchment); border-radius: 8px 0 0 0; box-shadow: -4px 0 18px rgba(0,0,0,.35); }
 .segment { display: flex; align-self: flex-start; margin: 8px 12px; padding: 2px; border: 1px solid var(--parchmentShade); border-radius: 6px; }
 .segment button { padding: 3px 10px; border: 0; border-radius: 4px; background: none; cursor: pointer; font: 13px/18px var(--bold); color: var(--ink); }
 .segment button.on { background: var(--ink); color: var(--parchment); }
-.drawer-body { flex: 1; overflow-y: auto; padding: 0 0 80px; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 0 0 var(--clearance, 80px); }
 .drawer h3 { margin: 8px 12px 0; font: 12px/14px var(--bold); }
 .ref { display: grid; grid-template-columns: 40px 1fr; gap: 0 10px; align-items: center; width: 100%; padding: 6px 12px; border: 0; background: none; text-align: left; cursor: pointer; }
 .ref:hover { background: var(--paperInset); }
@@ -67,7 +78,6 @@ button.corner:disabled .icon { opacity: .4; }
 .ring .seat, .ring .rem { touch-action: none; }
 .ring .dragging { z-index: 30; cursor: grabbing; transition: none; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
 .ring .seat.dragging { transform: scale(1.04); }
-.corner.tl4 { left: 186px; }
 .ring .seat.drop::before { content: ''; position: absolute; z-index: 2; inset: -4px; translate: 0 calc(var(--s) * .0125); border-radius: 50%; pointer-events: none;
   border: 3px solid var(--accent); box-shadow: 0 0 18px #ffb781aa; }
 /* Characters tab: the way into the wiki, quiet */

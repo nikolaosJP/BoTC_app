@@ -1,7 +1,7 @@
 /* Night actions: the card beside the drawer, or over the board when the window is narrow. */
 
 /* ---- Night actions: the card beside the drawer */
-.action-card { position: absolute; z-index: 5; top: calc(var(--bar, 68px) + 4px); right: calc(var(--side, 260px) + 12px); width: 320px; max-height: calc(100% - 196px); overflow-y: auto;
+.action-card { position: absolute; z-index: 5; top: 72px; right: var(--card-right, 272px); width: 320px; max-height: calc(100% - 196px); overflow-y: auto;
   display: flex; flex-direction: column; gap: 12px; padding: 14px; color: var(--ink); border-radius: 12px;
   background: url(../assets/paper/grain.png), var(--parchment); border: 1px solid var(--masthead); box-shadow: 0 4px 26px rgba(24,5,16,.36); }
 .action-card.enter { animation: sheet-in-side .18s cubic-bezier(.2,.72,.24,1); }
@@ -52,7 +52,6 @@
 .setting-row > span:first-child { display: flex; flex-direction: column; }
 .setting-row small { color: var(--inkMuted); font-size: 13px; }
 .segment.size { display: inline-flex; margin: 0; }
-.corner.tl3 { left: 128px; }
 /* The step's card: what the character does, then what to do tonight. */
 .act-ability, .act-tonight { display: flex; flex-direction: column; gap: 3px; }
 .act-ability h4, .act-tonight h4 { margin: 0; font: 12px/14px var(--bold); letter-spacing: .08em; text-transform: uppercase; color: var(--inkMuted); }
