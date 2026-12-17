@@ -5,7 +5,7 @@
 /* Phones: smaller bluffs, and the night card comes up from the foot, full width, over the plaque. */
 .board-ui.phone .well { width: 46px; height: 46px; }
 .board-ui.phone .action-card { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; border-radius: 14px 14px 0 0; z-index: 6; }
-@media (max-width: 379px) { .plaque .counts { font-size: 12px; } .plaque .counts b { font-size: 14px; } .plaque .phase .time { display: none; } }
+@media (max-width: 379px) { .plaque .counts { font-size: 12px; } .plaque .phase .time { display: none; } }
 /* On a phone the drawer's words are a size up, read at arm's length. */
 .board-ui.phone .ref > span > b { font-size: 16px; line-height: 20px; }
 .board-ui.phone .ref small { font-size: 14px; line-height: 18px; }

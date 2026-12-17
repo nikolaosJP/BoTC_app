@@ -8,7 +8,7 @@ const needsBluffs = (g) => g.seats.length >= 7 && g.bluffs.filter(Boolean).lengt
 // The plaque's second line: who lives, and the raised hands an execution needs.
 function countsLine(g) {
   const alive = g.seats.filter((st) => !st.dead).length, need = Math.ceil(alive / 2);
-  return `<span class="counts" title="${alive} of ${g.seats.length} players alive. ${need} votes needed to execute: half the living, rounded up."><span>${icon('players', 15)}<b>${alive}</b>&nbsp;/&nbsp;${g.seats.length} alive</span><span aria-label="${need} votes to execute">${icon('hand', 15)}<b>${need}</b></span></span>`;
+  return `<span class="counts" title="${alive} of ${g.seats.length} players alive. ${need} votes needed to execute: half the living, rounded up."><span>${icon('players', 13)}<b>${alive}</b>&nbsp;/&nbsp;${g.seats.length} alive</span><span aria-label="${need} votes to execute">${icon('hand', 13)}<b>${need}</b></span></span>`;
 }
 const phaseName = (p) => (p === 0 ? 'Setup' : p % 2 ? `Night ${(p + 1) / 2}` : `Day ${p / 2}`);
 // In play counts what a player was shown and the Drunk under its reminder, as the original does.

@@ -41,7 +41,7 @@
 /* Its second line: who lives, and the hands an execution needs, as large as the clock. */
 .plaque .counts { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 18px; color: var(--muted); white-space: nowrap; }
 .plaque .counts > span { display: inline-flex; align-items: center; gap: 4px; }
-.plaque .counts b { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
+.plaque .counts b { color: var(--text); font-size: inherit; font-variant-numeric: tabular-nums; }
 .plaque .counts .icon { color: var(--text); opacity: .85; }
 .plaque-main { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: inherit; text-align: left; cursor: pointer; }
 .plaque-main:hover { background: #ffffff12; }
