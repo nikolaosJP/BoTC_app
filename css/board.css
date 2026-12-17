@@ -19,7 +19,7 @@
 .rem { position: absolute; translate: -50% -50%; cursor: pointer; z-index: 1; }
 .rem:hover { filter: brightness(1.1); }
 .board-block { position: absolute; z-index: 3; color: var(--text); background: var(--plaque); border: 1px solid #ffe1c252; border-radius: 8px; box-shadow: 0 2px 8px #17051130; }
-/* Two groups of corner keys: Undo and Redo top left, the eye and More top right. */
+/* The corner keys: Undo and Redo top left, the eye top right. */
 .corner { top: 12px; display: flex; }
 .corner.tl { left: 12px; }
 .corner.tr { right: 12px; }
@@ -94,3 +94,16 @@
 /* While a sheet covers the board, the scenery behind it stops moving: nothing to see there, and
    every change in the sheet is cheaper to draw. */
 body:has(#overlay .scrim:not(.clear)) .board :is(*, *::before, *::after) { animation-play-state: paused !important; }
+/* The plus on a seat's rim that adds a reminder: hidden at rest, so a dozen of them never crowd the
+   board, and shown to a mouse pointing at the seat or to the keyboard. Touch uses the seat's menu. */
+.add-rem { position: absolute; z-index: 4; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text);
+  opacity: 0; pointer-events: none; transition: opacity .12s; cursor: pointer; }
+.add-rem::before { content: ''; position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; translate: -50% -50%; border-radius: 50%;
+  background: #1c0d14; border: 1.5px solid #c9b8a8; box-shadow: 0 2px 6px #0008; }
+.add-rem .icon { position: relative; }
+.add-rem:hover::before { background: #3a1a28; }
+.add-rem:focus-visible { opacity: 1; pointer-events: auto; outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .seat:hover .add-rem { opacity: 1; pointer-events: auto; }
+}
+.seat:has(.add-rem:active) { transform: none; }

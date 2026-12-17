@@ -10,7 +10,7 @@ const ringOf = (s, rs, dist) => Math.max(0, Math.min(3, Math.round((dist - remRi
 document.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || !S.game || route().name !== 'game' || drag) return;
   const el = e.target.closest('.ring [data-seat], .ring [data-rem]');
-  if (!el) return;
+  if (!el || e.target.closest('.add-rem')) return;
   const ring = el.closest('.ring'), seat = el.dataset.seat !== undefined;
   const i = seat ? +el.dataset.seat : +el.dataset.rem.split(':')[0];
   const at = (x) => ({ x, left: parseFloat(x.style.left), top: parseFloat(x.style.top) });

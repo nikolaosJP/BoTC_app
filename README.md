@@ -2,6 +2,7 @@
 
 A lean, offline Storyteller grimoire for *Blood on the Clocktower*, in plain HTML, CSS and JavaScript.
 Open `index.html` in a browser; there is no build step, server or saved data.
+Play it online at https://nikolaosjp.github.io/botc/.
 
 ## Layout
 

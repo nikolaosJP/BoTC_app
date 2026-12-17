@@ -168,7 +168,6 @@ const ACTIONS = {
   timersub() { changeTimer('sub'); },
   timerlast() { changeTimer('last'); },
   eyemenu() { close(); S.ui.eyemenu = true; },
-  moremenu() { close(); S.ui.moremenu = true; },
   widen() { S.ui.wide = !S.ui.wide; },
   togglehide() {
     const g = S.game;
@@ -204,6 +203,7 @@ const ACTIONS = {
     close();
   },
   addrem() { S.ui = { ...S.ui, menu: null, sheet: { type: 'reminder', seat: S.ui.menu.seat } }; return 'overlay'; },
+  seatrem(t) { close(); S.ui.sheet = { type: 'reminder', seat: +t.dataset.i }; return 'overlay'; },
   note() { S.ui.sheet = { type: 'note', seat: S.ui.sheet.seat }; return 'overlay'; },
   savenote() {
     const v = overlay.querySelector('[data-note]').value.trim();

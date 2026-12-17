@@ -73,7 +73,7 @@ function newGame() {
 }
 
 // The board's frame, after the original's (boardLayout.ts and boardGeometry.ts): Undo and Redo in
-// the top left, the eye and More in the top right, the bluffs and the phase plaque at the foot. The
+// the top left, the eye in the top right, the bluffs and the phase plaque at the foot. The
 // drawer of names docks beside the board while the board keeps 520 px on an upright window or 760 px
 // on one on its side, and otherwise slides over the seats without moving them. An upright window
 // keeps its foot as a band the seats stay above; on its side the ring may rise between the corners.
@@ -95,7 +95,7 @@ function boardFrame(g, drawer, acting) {
   const bluffs = { width: 3 * (well + 2) + 2, height: well + 2 + (short ? 0 : 16) };
   const plaqueW = vw < 380 ? 140 : 160, plaqueH = isDay(g) ? 104 : 64;
   const keys = { left: EDGE, top: EDGE, width: 2 * 48 + 2, height: 50 };
-  const toolbar = { left: vw - EDGE - (2 * 48 + 2), top: EDGE, width: 2 * 48 + 2, height: 50 };
+  const toolbar = { left: vw - EDGE - 48, top: EDGE, width: 48, height: 50 };
   const footHeight = 2 * EDGE + Math.max(plaqueH, bluffs.height), statusHeight = upright ? footHeight : 0;
   const controls = { top: [keys, toolbar], bottom: upright ? [] : [
     { left: EDGE, top: vh - EDGE - bluffs.height, ...bluffs },
@@ -110,6 +110,18 @@ function boardFrame(g, drawer, acting) {
   const iconTabs = vh - TOOLBAR - clearance < 470;
   return { vw, vh, upright, phone, docked, dw, side, cardSide, columnWidth, statusHeight, top, ring, well, short, plaqueW, plaqueH,
     keys, toolbar, clearance, iconTabs, visible: vh - (around ? statusHeight : footHeight) - top };
+}
+
+// The plus on a seat's rim that adds a reminder, as the original has it. A mouse reveals it by
+// pointing at the seat; touch reaches the same window from the seat's menu. It sits in whichever
+// upper gap lies further from the reminders, which point to the middle, and stays clear of the
+// token's centre, where a click belongs to the seat.
+const PLUS_CORNERS = [-140, -40].map((d) => ({ x: Math.cos(d * Math.PI / 180), y: Math.sin(d * Math.PI / 180) }));
+function addBadge(st, p, s, W, H, i) {
+  const ix = W / 2 - p.x, iy = H / 2 - p.y, len = Math.hypot(ix, iy) || 1;
+  const c = PLUS_CORNERS.reduce((best, k) => (k.x * ix + k.y * iy) / len < (best.x * ix + best.y * iy) / len - 0.01 ? k : best);
+  const hit = Math.min(44, Math.round(s * 0.6));
+  return `<button type="button" class="add-rem" data-a="seatrem" data-i="${i}" style="left:${Math.round(s / 2 * (1 + c.x) - hit / 2)}px;top:${Math.round(s / 2 * (1 + c.y) - hit / 2)}px;width:${hit}px;height:${hit}px" aria-label="Add a reminder to ${esc(st.name)}" title="Add a reminder">${icon('add', 16)}</button>`;
 }
 
 // The rings a moved reminder can sit on, around its seat: the first touches the token's edge.
@@ -171,7 +183,7 @@ function boardView() {
         <span class="flip-face face-back">${tokenBack(s).replace('class="token"', `class="token${st.dead ? ' dead' : ''}"`)}</span></span>${st.dead && st.ghost ? ghostSkull : ''}
       ${st.shown && !hidden ? `<span class="shown" title="Sees the ${esc(ROLES[st.shown].name)}">${token(st.shown, Math.round(s * 0.4), { named: false })}</span>` : ''}
       ${!hidden && g.phase <= 1 && unprepared(st.role).length ? `<span class="prep-badge" style="${tokenShadow(18)}" title="Setup needed before the first night: ${esc(unprepared(st.role).join(', '))}"></span>` : ''}
-      <span class="seat-name">${esc(st.name)}</span></span>`;
+      <span class="seat-name">${esc(st.name)}</span>${hidden || S.ui.placing || S.ui.choosing ? '' : addBadge(st, p, s, W, H, i)}</span>`;
   }).join('');
   const phaseIcon = g.phase === 0 ? 'setup' : g.phase % 2 ? 'order' : 'sun';
   const placing = (S.ui.placing || S.ui.choosing) && !hidden;
@@ -181,7 +193,7 @@ function boardView() {
     <div class="ring-scroll" style="top:${frame.top}px;width:${frame.columnWidth}px;height:${frame.visible}px">
       <div class="ring${s < SEAT_METRICS.largeName.from ? ' small-names' : ''}" style="left:${left}px;width:${W}px;height:${H}px" data-w="${W}" data-h="${H}" data-s="${s}" data-rs="${rs}">${seats}</div></div>
     <div class="board-block corner tl"><button type="button" data-a="undo" aria-label="Undo" title="Undo" ${g.undo.length ? '' : 'disabled'}>${icon('undo')}</button><button type="button" data-a="redo" aria-label="Redo" title="Redo" ${g.redo?.length ? '' : 'disabled'}>${icon('redo')}</button></div>
-    <div class="board-block corner tr"><button type="button" class="${hidden ? 'armed' : ''}" data-a="eyemenu" aria-label="Show a card or hide the grimoire" title="Show a card or hide the grimoire">${icon(hidden ? 'hide' : 'show')}</button><button type="button" data-a="moremenu" aria-label="More" title="More">${icon('more')}</button></div>
+    <div class="board-block corner tr"><button type="button" class="${hidden ? 'armed' : ''}" data-a="eyemenu" aria-label="Show a card, hide the grimoire, settings and more" title="Show a card, hide the grimoire, settings and more">${icon(hidden ? 'hide' : 'show')}</button></div>
     <div class="bluffs"><small>Demon's Bluffs</small><button type="button" data-a="bluffs" aria-label="Set bluffs" ${hidden ? 'disabled' : ''}>${[0, 1, 2].map((j) =>
     `<span class="well${!g.bluffs[j] && g.phase === 0 && needsBluffs(g) && g.seats.every((st) => st.role) ? ' wanted' : ''}">${g.bluffs[j] && !hidden ? token(g.bluffs[j], frame.well - 4, { named: false }) : ''}</span>`).join('')}</button></div>
     <div class="board-block plaque"><button type="button" class="plaque-main" data-a="panel">

@@ -15,7 +15,7 @@ const COUNTS = {
 };
 // Where the app lives on the web. A copy opened from a file, or from this computer, can't be reached
 // from a phone, so its QR codes lead here.
-const SITE = 'https://nikolaosjp.github.io/BoTC_app/';
+const SITE = 'https://nikolaosjp.github.io/botc/';
 const THEMES = {
   village: { name: 'The village', velvet: 'burgundy', cloth: '#551728' },
   belfry: { name: 'The bell tower', velvet: 'midnight', cloth: '#17283e' },

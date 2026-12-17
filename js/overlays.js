@@ -29,14 +29,11 @@ function overlayView() {
       ${item('change', 'character', 'Change character')}${disguiseOf(st) ? item('disguise', 'show', `What the ${ROLES[disguiseOf(st)].name} sees${(disguiseOf(st) === 'drunk' ? (st.role !== 'drunk' && st.role) : st.shown) ? `: ${ROLES[disguiseOf(st) === 'drunk' ? st.role : st.shown].name}` : ''}`) : ''}${st.role ? item('align', 'alignment', st.evil ? 'Make good' : 'Make evil') : ''}
       ${isDay(g) && !st.dead ? item('execute', 'flag', 'Executed') : ''}${item('death', 'skull', st.dead ? 'Mark alive' : 'Mark dead')}${st.dead ? item('ghost', 'players', st.ghost ? 'Use ghost vote' : 'Return ghost vote') : ''}</div>`;
   }
+  // The eye: what the players may see, then the Grimoire's settings, ending the game, and the way home.
   if (ui.eyemenu) {
-    return `<div class="scrim clear" data-a="close"></div><div class="menu" style="top:66px;right:62px">
-      <button type="button" data-a="togglehide">${icon(g.hidden ? 'show' : 'hide', 18)}${g.hidden ? 'Show the grimoire' : 'Hide the grimoire'}</button>
-      <button type="button" data-a="pickcard">${icon('character', 18)}Show a card</button></div>`;
-  }
-  // More, beside the eye: the Grimoire's settings, ending the game, and the way home.
-  if (ui.moremenu) {
     return `<div class="scrim clear" data-a="close"></div><div class="menu" style="top:66px;right:12px">
+      <button type="button" data-a="togglehide">${icon(g.hidden ? 'show' : 'hide', 18)}${g.hidden ? 'Show the grimoire' : 'Hide the grimoire'}</button>
+      <button type="button" data-a="pickcard">${icon('character', 18)}Show a card</button><hr>
       <button type="button" data-a="boardsettings">${icon('settings', 18)}Grimoire settings</button>
       <button type="button" data-a="endgame">${icon('flag', 18)}End game</button><hr>
       <button type="button" data-a="home">${icon('home', 18)}Home</button></div>`;
