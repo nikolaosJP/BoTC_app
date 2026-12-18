@@ -354,7 +354,10 @@ function drawView() {
     const pass = free.length && later >= 0 ? `Hide and pass to ${esc(g.seats[later].name)}` : 'Hide and finish';
     const size = Math.min(360, room);
     right = `<span class="seq">${i + 1} of ${total}</span>`;
-    const name = turn.phase === 'pick' ? `<h2 class="draw-seat">${esc(st.name)}</h2>` : `<label class="draw-name"><input data-seatname="${i}" value="${esc(st.name)}" placeholder="Seat ${i + 1}" aria-label="Player name" autocomplete="off">${icon('edit', 18)}</label>`;
+    // Before the first token is taken the bag is just a bag: the seat's name appears from the first pick
+    // on. Its place is kept, so the bag does not move when it does.
+    const first = turn.phase === 'pick' && d.tokens.every((tk) => tk.seat === undefined);
+    const name = turn.phase === 'pick' ? `<h2 class="draw-seat"${first ? ' style="visibility:hidden" aria-hidden="true"' : ''}>${esc(st.name)}</h2>` : `<label class="draw-name"><input data-seatname="${i}" value="${esc(st.name)}" placeholder="Seat ${i + 1}" aria-label="Player name" autocomplete="off">${icon('edit', 18)}</label>`;
     let stage, action;
     if (turn.phase === 'pick') {
       stage = bagView(room, free, 'live');

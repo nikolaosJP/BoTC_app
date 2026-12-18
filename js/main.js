@@ -45,18 +45,18 @@ function boardPlaces() {
 }
 function moveBoard(before) {
   const rail = app.querySelector('.rail'), drawer = rail?.querySelector('.drawer');
-  const width = paperWidth(drawer);
+  const width = paperWidth(drawer), u = uiScale(); // the paper is drawn at the interface's scale, so it moves in its pixels
   if (rail && Math.abs(width - before.width) > 1) {
-    const away = [{ transform: 'none', visibility: 'visible' }, { transform: `translateX(${before.width}px)`, visibility: 'visible' }];
+    const away = [{ transform: 'none', visibility: 'visible' }, { transform: `translateX(${before.width / u}px)`, visibility: 'visible' }];
     if (!width && !drawer) {
       // Shut: the paper that was there rides back in with its tabs, then is gone.
-      const ghost = before.drawer; ghost.inert = true; ghost.style.width = `${before.width}px`; ghost.style.flex = 'none';
+      const ghost = before.drawer; ghost.inert = true; ghost.style.width = `${before.width / u}px`; ghost.style.flex = 'none';
       rail.append(ghost); rail.classList.add('open');
       const done = () => { ghost.remove(); if (!rail.querySelector('.drawer')) rail.classList.remove('open'); };
       rail.animate(away, PAPER_SLIDE).finished.then(done, done);
     } else if (!width) rail.animate(away, PAPER_SLIDE);
-    else if (!before.width) rail.animate([{ transform: `translateX(${width}px)` }, { transform: 'none' }], PAPER_SLIDE);
-    else drawer.animate([{ width: `${before.width}px` }, { width: `${width}px` }], PAPER_SLIDE); // from one stop to the other
+    else if (!before.width) rail.animate([{ transform: `translateX(${width / u}px)` }, { transform: 'none' }], PAPER_SLIDE);
+    else drawer.animate([{ width: `${before.width / u}px` }, { width: `${width / u}px` }], PAPER_SLIDE); // from one stop to the other
   }
   for (const el of app.querySelectorAll('.ring [data-seat], .ring [data-rem]')) {
     const was = before.tokens.get(el.dataset.seat !== undefined ? `s${el.dataset.seat}` : `r${el.dataset.rem}`);
@@ -69,6 +69,7 @@ function moveBoard(before) {
 // On the same page and theme only the changing part is replaced, so the scenery keeps moving.
 function render() {
   const r = route();
+  document.documentElement.style.setProperty('--ui', uiScale());
   document.documentElement.dataset.theme = S.theme;
   document.documentElement.dataset.animate = S.animate;
   const tpl = document.createElement('template');
@@ -84,7 +85,6 @@ function render() {
   const drawerTop = oldDrawer?.scrollTop ?? 0;
   const openSections = Array.from(oldDrawer?.querySelectorAll('details[open]') ?? [], el => el.className);
   const ringTop = app.querySelector('.ring-scroll')?.scrollTop ?? 0;
-  const cardTop = app.querySelector('.board-ui > .action-card')?.scrollTop ?? 0;
   const places = boardMotion && app.dataset.key === key ? boardPlaces() : null;
   if (app.dataset.key === key) {
     for (const sel of ['.head-bar', 'main.col', '.board-ui', '.draw-ui']) {
@@ -109,10 +109,9 @@ function render() {
       row.focus({ preventScroll: true });
     }
   }
-  const ring = app.querySelector('.ring-scroll'), card = app.querySelector('.board-ui > .action-card');
+  const ring = app.querySelector('.ring-scroll');
   if (ring) ring.scrollTop = ringTop;
   if (places && swapped) moveBoard(places);
-  if (card && !card.classList.contains('enter')) card.scrollTop = cardTop;
   // The board itself survives a redraw, so its state classes are kept in step here.
   const board = app.querySelector('.board');
   if (board) { board.classList.toggle('revealing', !!S.ui.revealing); board.classList.toggle('hiding', !!S.game?.hidden); }
@@ -319,7 +318,7 @@ document.addEventListener('keydown', (e) => {
   // Escape hides a drawn token, as in the original, before anyone else sees it.
   if (e.key === 'Escape' && (S.ui.placing || S.ui.choosing)) { S.ui.placing = null; S.ui.choosing = null; render(); return; }
   if (e.key === 'Escape' && route().name === 'draw' && S.game?.draw?.turn && S.game.draw.turn.phase !== 'pick') { S.game.draw.turn.phase = 'covered'; render(); return; }
-  if (e.key === 'Escape' && !overlay.innerHTML.trim() && app.querySelector('.compact .ref.open')) { ACTIONS.closeaction(); render(); return; }
+  if (e.key === 'Escape' && !overlay.innerHTML.trim() && app.querySelector('.ref.open')) { ACTIONS.closeaction(); render(); return; }
   if (e.key === 'Escape' && overlay.innerHTML.trim()) { close(); S.ui.about = false; render(); }
   if (e.key === 'Enter' && e.target.matches('[data-name]')) { ACTIONS.savename(); render(); }
   if (e.key === 'Enter' && e.target.matches('[data-learned]')) e.target.blur();

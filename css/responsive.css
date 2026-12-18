@@ -3,8 +3,8 @@
    .icon-tabs when labels don't fit, and .compact for drawer-based details. */
 
 /* Phones use smaller bluffs. */
-.board-ui.phone .well { width: 36px; height: 36px; }
-.board-ui.phone .bluffs small { font-size: 10.5px; line-height: 12px; }
+.board-ui.phone .well { width: 46px; height: 46px; }
+.board-ui.phone .bluffs small { font-size: 11px; line-height: 13px; }
 @media (max-width: 379px) { .plaque .counts { font-size: 12px; } .plaque .phase .time { display: none; } }
 
 /* Short windows: the bluffs lose their title, and the tabs turn to icons from the top. */
@@ -39,6 +39,22 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adj
 body { -webkit-tap-highlight-color: transparent; }
 button, .ring, .board-block, .bluffs, .tabs, .token, .menu, .head-bar, .dock { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 img { -webkit-user-drag: none; -webkit-touch-callout: none; }
+
+/* Larger screens. The board's controls, the paper and its tabs, the menus and the sheets are drawn at the interface's scale, --ui (js/game/board.js, uiScale): 1 on a phone, rising
+   smoothly with the screen. The board's layout works at the same scale. A control placed by its own
+   offsets scales with them; a menu and a sheet keep their frame, placed and sized on the screen,
+   and scale what is inside it. */
+:root { --ui: 1; }
+.board-ui > :is(.corner, .bluffs, .plaque, .rail, .place-banner) { zoom: var(--ui); }
+.menu > *, .sheet-window > * { zoom: var(--ui); }
+/* The pages' header, column and bottom buttons too; the draw page fits its bag to the screen itself.
+   The header's band grows with its title. */
+.page :is(.head-bar, main.col), .felt-page .head-bar, .dock > * { zoom: var(--ui); }
+.page-head { height: calc(138px * var(--ui)); }
+.page-head.short { height: calc(58px * var(--ui)); }
+.menu { min-width: calc(176px * var(--ui)); padding: calc(4px * var(--ui)); }
+.sheet-window { width: min(calc(640px * var(--ui)), calc(100vw - 24px)); }
+.sheet-window:has(.sheet-body > .btn:only-child), .sheet-window:has(.sheet-body > .muted:only-child), .sheet-window:has(.field) { width: min(calc(440px * var(--ui)), calc(100vw - 24px)); }
 
 /* Keep the backdrop full bleed. Board geometry reads these same insets. */
 :root {
@@ -128,7 +144,7 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; }
 
 /* Dialogs and menus stay inside the visible area, including with a keyboard. */
 .menu {
-  max-width: min(320px, calc(var(--usable-width) - 16px)); max-height: calc(var(--usable-height) - 16px);
+  max-width: min(calc(320px * var(--ui)), calc(var(--usable-width) - 16px)); max-height: calc(var(--usable-height) - 16px);
   overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
 }
 .menu > * { flex: none; }
@@ -149,7 +165,7 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; }
 .card-view > * { flex: none; }
 .card-view .card-edit { max-width: 100%; }
 .page, .felt-page { inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
-.dock { width: min(720px, var(--usable-width)); padding-bottom: calc(10px + var(--safe-bottom)); }
+.dock { width: min(calc(720px * var(--ui)), var(--usable-width)); padding-bottom: calc(10px + var(--safe-bottom)); }
 .felt-page { overflow-x: hidden; }
 @media (max-width: 560px) {
   .head-bar, .row, .script-head, .sheet-foot, .dock { gap: 8px; }

@@ -108,7 +108,7 @@ document.addEventListener('pointermove', (e) => {
   }
   e.preventDefault();
   S.ui.pull.w = pullWidth(e);
-  app.querySelector('.board-ui')?.style.setProperty('--drawer', `${S.ui.pull.w}px`);
+  app.querySelector('.board-ui')?.style.setProperty('--drawer', `${S.ui.pull.w / lastFrame.u}px`); // in the interface's pixels
 }, { passive: false });
 const endPull = (e) => {
   if (!pull || e.pointerId !== pull.pointer) return;

@@ -8,6 +8,19 @@ function sheet(title, body, { footer = '', status = '', right = '', modal = true
       ${right}${closable ? `<button type="button" class="icon-btn" data-a="close" aria-label="Close">${icon('close')}</button>` : ''}</div></div>
     <div class="sheet-body">${body}</div>${footer ? `<div class="sheet-foot">${footer}</div>` : ''}</div>`;
 }
+// The tokens on a card shown to the players, as large as the screen allows: in one row, or in rows of
+// fewer, whichever gives the bigger tokens. Three bluffs on a phone are two over one.
+function cardTokens(roles, width, height) {
+  if (!roles.length) return '<div class="card-tokens"></div>';
+  const gap = width < 600 ? 16 : 32, cap = roles.length > 1 ? 340 : 440, room = height * 0.6;
+  let best = { size: 0, per: roles.length };
+  for (let per = roles.length; per >= 1; per--) {
+    const rows = Math.ceil(roles.length / per);
+    const size = Math.floor(Math.min(cap, (width - 32 - (per - 1) * gap) / per, (room - (rows - 1) * gap) / rows));
+    if (size > best.size) best = { size, per };
+  }
+  return `<div class="card-tokens" style="gap:${gap}px;max-width:${best.per * best.size + (best.per - 1) * gap}px">${roles.map((id) => cardToken(id, best.size)).join('')}</div>`;
+}
 function overlayView() {
   const ui = S.ui, g = S.game;
   if (ui.about) return aboutSheet();
@@ -17,7 +30,7 @@ function overlayView() {
     const c = ui.card, { width, height } = safeViewport();
     return `<div class="card-view" data-a="closecard"><div class="board-bg">${boardBackground()}</div>
       ${c.edit ? `<textarea class="card-words card-edit" data-cardedit rows="1" placeholder="Write your message" aria-label="Your message">${esc(S.ui.cardText ?? '')}</textarea>`
-    : c.words ? `<p class="card-words${c.big || /^\d$/.test(c.words) ? ' huge' : ''}">${esc(c.words)}</p>` : ''}<div class="card-tokens">${(c.roles ?? []).map((id, _, all) => cardToken(id, Math.floor(Math.min(all.length > 1 ? 340 : 440, (width - 64 - (all.length - 1) * 32) / all.length, height * 0.55)))).join('')}</div>
+    : c.words ? `<p class="card-words${c.big || /^\d$/.test(c.words) ? ' huge' : ''}">${esc(c.words)}</p>` : ''}${cardTokens(c.roles ?? [], width, height)}
       ${c.caption ? `<p class="card-caption">${esc(c.caption)}</p>` : ''}<small class="card-hint">${c.edit ? 'Type your message, then tap outside it to close' : 'Tap anywhere to close'}</small></div>`;
   }
   if (ui.menu) {
@@ -91,7 +104,7 @@ const SHEETS = {
   qr() {
     // From a script page (page), or from Grimoire settings during a game.
     const sh = S.ui.sheet, edition = sh.edition ?? S.game.edition, sc = script(edition), url = sheetLink(edition);
-    return sheet('Character sheet', `<div class="qr-box">${qrSvg(url)}<b>${esc(sc.name)}</b><small>${esc(url)}</small></div>`, {
+    return sheet('Character sheet', `<div class="qr-box">${qrSvg(url, true)}<b>${esc(sc.name)}</b><small>${esc(url)}</small></div>`, {
       footer: `${sh.page ? '<button type="button" class="btn" data-a="close">Done</button>' : `<button type="button" class="btn" data-a="boardsettings">${icon('back', 18)}Grimoire settings</button>`}<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">Open the sheet</a>`,
     });
   },

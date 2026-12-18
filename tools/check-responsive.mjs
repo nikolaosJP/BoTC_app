@@ -34,18 +34,20 @@ for (const count of [5, 10, 15]) {
         const f = runInContext('lastFrame', context);
         assert(f.ring.size >= 44 && f.ring.band.width <= f.columnWidth && f.visible > 0);
         assert(!html.includes('NaN'));
-        assert(f.dw + 32 <= width);
+        // The paper's widths are the interface's own at its scale: 1 on a phone, more on a bigger screen.
+        assert(f.u >= 1 && f.u <= 1.9 && (Math.min(width, height) > 640 || f.u === 1));
+        assert(f.dw + 32 * f.u <= width + 0.01);
         // The four tabs keep the right edge at every size, and the paper has its two stops.
         assert.equal((html.match(/class="tab[ "]/g) ?? []).length, 4);
         assert.equal(f.dw, wide ? f.mw : f.cw);
-        if (!f.pocket) assert.equal(f.cw, Math.min(width <= 480 ? 168 : 192, f.mw));
+        if (!f.pocket) assert.equal(f.cw, Math.min((width <= 480 ? 168 : 192) * f.u, f.mw));
         else assert(f.cw >= Math.min(168, f.mw) && f.cw <= 240);
         if (drawer) {
           // The seats give the paper all its width, the first stop's, or none, and never scroll to do it on a phone.
           assert([0, f.cw, f.dw].includes(f.reserve));
           assert.equal(f.docked, f.reserve >= f.dw);
           assert.equal(f.covering, !f.docked);
-          if (width - f.dw - 32 >= 320 && width < 1200) assert(f.docked);
+          if (width - f.dw - 32 * f.u >= 320 && width < 1200) assert(f.docked);
           if (f.reserve && width < 1200) assert(f.columnWidth >= 320);
           if (f.pocket && height > width) assert(f.covering && f.reserve === 0); // an upright phone: the paper lies over the seats, which stay put
         } else assert(f.reserve === 0 && !f.docked && !f.covering);
@@ -66,7 +68,7 @@ for (const count of [5, 10, 15]) {
         // A row shows its text when tapped, or on the whole paper, where every row does.
         if (drawer === 'chars') assert.equal((html.match(/data-focus="[^>]*>\s*<img[^>]*><span>.*?<\/span>\s*<p>/gs) ?? []).length, wide ? (html.match(/data-focus="/g) ?? []).length : id ? 1 : 0);
         if (drawer === 'first') assert.match(html, /data-learned="chef"/);
-        if (f.cardSide) assert(f.docked && f.columnWidth >= 640);
+        assert.equal(f.columnWidth, width - f.side); // nothing but the paper stands beside the seats
         if (id) {
           ACTIONS.closeaction();
           assert.doesNotMatch(context.boardView(), /class="ref [^"]*open|class="action-card/);

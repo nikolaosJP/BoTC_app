@@ -1,31 +1,8 @@
-/* Night actions: the card beside the drawer, or over the board when the window is narrow. */
-
-/* ---- Night actions: the card beside the drawer */
-.action-card { position: absolute; z-index: 5; top: 72px; right: var(--card-right, 272px); width: 320px; max-height: calc(100% - 196px); overflow-y: auto;
-  display: flex; flex-direction: column; gap: 12px; padding: 14px; color: var(--ink); border-radius: 12px;
-  background: url(../assets/paper/grain.png), var(--parchment); border: 1px solid var(--masthead); box-shadow: 0 4px 26px rgba(24,5,16,.36); }
-.action-card.enter { animation: sheet-in-side .18s cubic-bezier(.2,.72,.24,1); }
-@keyframes sheet-in-side { from { opacity: 0; transform: translateX(10px); } }
-.action-card header { display: flex; align-items: center; gap: 10px; }
-.action-card header img { width: 48px; height: 48px; object-fit: contain; }
-.action-card header div { flex: 1; display: flex; flex-direction: column; }
-.action-card header b { font: 22px/26px var(--display); }
-.action-card header small { color: var(--inkMuted); font-size: 13px; }
-.action-card .icon-btn { color: var(--inkMuted); width: 36px; height: 36px; }
-.action-card .icon-btn:hover { background: var(--paperInset); color: var(--wine); }
-.act-text { margin: 0; font-size: 14px; line-height: 20px; }
-.act-group { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--parchmentShade); }
-.act-group h4 { margin: 0 0 2px; font: 12px/14px var(--bold); letter-spacing: .08em; text-transform: uppercase; }
-.act-group h4 small { margin-left: 6px; font: 12px AtkinsonHyperlegible_400Regular, sans-serif; letter-spacing: 0; text-transform: none; color: var(--inkMuted); }
-.act-group > .btn { justify-content: flex-start; }
-.act-rem { display: flex; align-items: center; gap: 10px; padding: 4px; border-radius: 10px; }
-.act-rem.armed { background: color-mix(in srgb, var(--wine) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wine) 40%, transparent); }
+/* Night actions: an open step under its row in the list (css/responsive.css sets it out). */
+.action-card { display: flex; flex-direction: column; gap: 12px; color: var(--ink); }
 .act-token { padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .act-token:hover:not(:disabled) .token { filter: brightness(1.08); }
 .act-token:disabled { opacity: .5; cursor: default; }
-.act-rem.armed .act-token .token { outline: 3px solid var(--wine); outline-offset: 2px; }
-.act-rem > span { display: flex; flex-wrap: wrap; gap: 4px; }
-.act-rem small { color: var(--inkMuted); }
 .placed { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid var(--parchmentShade); border-radius: 12px; background: var(--paperInset); color: var(--ink); font-size: 13px; cursor: pointer; }
 .placed:hover { border-color: var(--wine); color: var(--wine); }
 .ref { position: relative; }
@@ -53,11 +30,6 @@
 .setting-row small { color: var(--inkMuted); font-size: 13px; }
 .segment.size { display: inline-flex; margin: 0; }
 /* The step's card: what the character does, then what to do tonight. */
-.act-ability, .act-tonight { display: flex; flex-direction: column; gap: 3px; }
-.act-ability h4, .act-tonight h4 { margin: 0; font: 12px/14px var(--bold); letter-spacing: .08em; text-transform: uppercase; color: var(--inkMuted); }
-.act-ability p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink); }
-.act-ability .believes { margin-top: 6px; color: var(--inkMuted); }
-.act-tonight .act-text { color: var(--ink); }
 /* The main exceptions, as a short list */
 .notes { display: flex; flex-direction: column; gap: 4px; }
 .notes > span { position: relative; padding-left: 14px; font-size: 13px; line-height: 18px; color: var(--inkMuted); }
@@ -100,7 +72,3 @@
 .act-none { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--paperInset); color: var(--inkMuted); font-size: 13px; line-height: 18px; }
 .act-none .icon { flex: none; color: var(--inkMuted); }
 .act-row .act-none { width: 100%; }
-/* Night card: the same quiet way into the wiki */
-.act-ability .wiki-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 0; border: 0; background: none; font-family: inherit; font-size: 12.5px; line-height: 16px; color: var(--inkMuted);
-  text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; cursor: pointer; }
-.act-ability .wiki-link:hover { color: var(--wine); }
