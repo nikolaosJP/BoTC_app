@@ -19,7 +19,7 @@
 const GOOD = ['townsfolk', 'outsider'], ANY = ['townsfolk', 'outsider', 'minion', 'demon'];
 const both = (list) => ({ first: list, other: list });
 const SHOWS = {
-  minioninfo: { first: [{ label: 'This is the Demon', words: 'This is the Demon' }, { label: 'These are your minions', words: 'These are your minions' }] },
+  minioninfo: { first: [{ label: 'This is the Demon', words: 'This is the Demon' }] },
   demoninfo: { first: [{ label: 'These are your minions', words: 'These are your minions' }, { label: 'Not in play: the bluffs', words: 'These characters are not in play', from: 'bluffs' }] },
   // Trouble Brewing
   // These three are shown the character of the player their own reminder marks.
@@ -28,7 +28,6 @@ const SHOWS = {
   investigator: { first: [{ label: 'A Minion token', fromRem: 'Minion', pick: ['minion'], count: 1 }] },
   undertaker: { other: [{ label: 'The executed player', seat: true, hint: 'Died Today' }] },
   ravenkeeper: { other: [{ label: 'The chosen player', seat: true }] },
-  imp: { other: [{ label: 'You are + Imp (new Imp)', words: 'You are', from: 'self' }] },
   scarletwoman: { other: [{ label: 'You are + the Demon', words: 'You are', from: 'demon' }] },
   // Bad Moon Rising
   grandmother: { first: [{ label: 'The grandchild', seat: true, hint: 'Grandchild' }] },
@@ -109,6 +108,14 @@ const preparing = (g) => [...new Set(g.seats.map((st) => st.role).filter((r) => 
 const placedOf = (id, label) => S.game.seats.flatMap((st, i) => st.rems.flatMap((r, k) => (r.role === id && r.label === label ? [[i, k]] : [])));
 // The main exceptions for a character, as a short list.
 const notesView = (id) => (NOTES[id]?.length ? `<span class="notes">${NOTES[id].map((n) => `<span>${esc(n)}</span>`).join('')}</span>` : '');
+// Under a tapped character in the drawer, one quiet line that opens on the Storyteller's notes and
+// the way into the wiki.
+const moreFold = (id) => {
+  const notes = notesView(id);
+  const wiki = WIKI[id] ? `<button type="button" class="wiki-link" data-wikiopen="${id}">${icon('book', 13)}Read in the wiki</button>` : '';
+  return notes || wiki ? `<details class="ref-more"><summary>${icon('chevronRight', 12)}More</summary><div class="ref-more-body">
+    ${notes ? `<section><h4>Keep in mind</h4>${notes}</section>` : ''}${wiki}</div></details>` : '';
+};
 // Characters told by a finger signal, a nod or a pointed finger: their card can record what they learned.
 const HAND_INFO = ['chef', 'empath', 'fortuneteller', 'clockmaker', 'chambermaid', 'mathematician', 'oracle', 'juggler', 'seamstress', 'flowergirl', 'towncrier', 'dreamer', 'sage', 'barista'];
 const learnedNow = (id) => [...(S.game.log ?? [])].reverse().find((e) => e.kind === 'learned' && e.role === id && e.phase === S.game.phase)?.text ?? '';
@@ -116,6 +123,14 @@ const learnedNow = (id) => [...(S.game.log ?? [])].reverse().find((e) => e.kind 
 let actionShown = null;
 // The buttons for one entry: numbers and nods as rows of choices, players marked by a reminder
 // as one button each, and everything else as one button.
+// Whether a show can be given now. One that waits on its reminder, or has nothing in play to show,
+// is left out of the drawer's step, whose reminder tokens already lead to it.
+function showReady(entry, id) {
+  const g = S.game;
+  if (entry.seat) return true;
+  if (entry.fromRem) return g.seats.some((st) => entry.pick.includes(ROLES[realRole(st)]?.team)) && markedRole(entry, id).placed;
+  return !(entry.from && entry.from !== 'self' && !showRoles(entry.from, id).length);
+}
 function showButtons(entry, n, id) {
   const g = S.game;
   if (entry.seat) {
@@ -151,16 +166,26 @@ function showButtons(entry, n, id) {
   }
   return `<button type="button" class="btn small" data-actshow="${n}">${icon(entry.pick ? 'character' : 'show', 16)}${esc(entry.label)}${entry.pick ? '…' : ''}</button>`;
 }
-function actionPanel(g) {
-  const a = S.ui.action, tab = S.ui.drawer;
-  if (!a || !tab) { actionShown = null; return ''; }
-  const enter = actionShown !== a.id;
-  actionShown = a.id;
-  const id = a.id, special = SPECIAL[id], night = tab !== 'chars';
-  const text = special ? special[tab] ?? '' : night ? ROLES[id][tab] : ROLES[id].ability;
+// A character's reminder tokens in a row: tap one, then a player. The players holding one are named
+// under it, and a tap on a name takes it back off.
+function reminderTokens(id) {
+  const g = S.game, placing = S.ui.placing, kinds = reminderKinds(id);
+  if (!kinds.length) return '';
+  return `<div class="act-tokens">${kinds.map(([label, count]) => {
+    const placed = placedOf(id, label), armed = placing?.role === id && placing.label === label;
+    return `<div class="act-tok${armed ? ' armed' : ''}"><button type="button" class="act-token" data-place="${id}|${esc(label)}" ${g.hidden ? 'disabled' : ''} aria-label="Place ${esc(label)}" title="${count > 1 ? `Place ${esc(label)} (up to ${count})` : `Place ${esc(label)}`}">${reminderToken({ role: id, label }, 44)}</button>
+      ${placed.map(([i, k]) => `<button type="button" class="placed" data-unplace="${i}:${k}" title="Take it off">${esc(g.seats[i].name)} ${icon('close', 11)}</button>`).join('')}</div>`;
+  }).join('')}</div>`;
+}
+function actionPanel(g, embedded = false) {
+  const tab = S.ui.drawer, id = S.ui.action.id;
+  const enter = !embedded && actionShown !== id;
+  actionShown = id;
+  const special = SPECIAL[id];
+  const text = (special ? special[tab] : ROLES[id][tab]) ?? '';
   const seats = special ? [] : seatsOf(id);
   const img = special ? `assets/night/${id}.webp` : art(id, seats.length ? g.seats[seats[0]].evil : isEvil(id));
-  const entries = night ? SHOWS[id]?.[tab] ?? [] : [];
+  const entries = SHOWS[id]?.[tab] ?? [];
   // A Lunatic acts as the Demon they believe they are, so that Demon's ability is at hand.
   const seen = id === 'lunatic' ? g.seats[seats[0]]?.shown : null;
   const believes = seen ? `<p class="believes"><b>Thinks they are the ${esc(ROLES[seen].name)}:</b> ${fmt(ROLES[seen].ability)}</p>` : '';
@@ -172,18 +197,31 @@ function actionPanel(g) {
       <button type="button" class="act-token" data-place="${id}|${esc(label)}" ${g.hidden ? 'disabled' : ''} aria-label="Place ${esc(label)}" title="${count > 1 ? `Place ${esc(label)} (up to ${count})` : `Place ${esc(label)}`}">${reminderToken({ role: id, label }, 52)}</button>
       <span>${placed.length ? placed.map(([i, k]) => `<button type="button" class="placed" data-unplace="${i}:${k}" title="Take it off">${esc(g.seats[i].name)} ${icon('close', 12)}</button>`).join('') : '<small>Not placed</small>'}</span></div>`;
   }).join('');
-  const list = night ? nightRows(tab) : [];
-  return `<section class="action-card${enter ? ' enter' : ''}" aria-label="${esc(special ? special.name : ROLES[id].name)}">
-    <header><img src="${img}" alt=""><div><b>${esc(special ? special.name : ROLES[id].name)}</b>${seats.length ? `<small>${seats.map((i) => esc(g.seats[i].name)).join(', ')}</small>` : ''}</div>
+  const list = nightRows(tab);
+  // The ability is always in sight.
+  const done = id === 'dawn' && g.phase % 2 ? `<button type="button" class="btn primary wide" data-a="dawnday">${icon('sun', 18)}Start ${phaseName(g.phase + 1)}</button>`
+    : list.includes(id) ? `<button type="button" class="btn primary wide" data-a="actnext" aria-label="${list.indexOf(id) < list.length - 1 ? 'Done and advance to next step' : 'Done'}">${icon('check', 18)}${list.indexOf(id) < list.length - 1 ? 'Done · next' : 'Done'}</button>` : '';
+  if (embedded) {
+    // In the drawer, only what the step needs: the ability, its reminder tokens, a show that can be
+    // given now, what they learned, and Done, with the notes and the wiki one quiet line away. Dusk,
+    // Dawn and the evil team's waking have no ability: tonight's words are their main text.
+    const ready = entries.map((entry, n) => (showReady(entry, id) ? showButtons(entry, n, id) : '')).join('');
+    const quiet = ready ? `<div class="act-quiet">${ready}</div>` : '';
+    const learned = HAND_INFO.includes(id) ? `<input class="field nofocus learned" data-learned="${id}" value="${esc(learnedNow(id))}" placeholder="They learned…" aria-label="What they learned (optional, for the chronicle)" title="Optional, for the chronicle" autocomplete="off">` : '';
+    return `<section class="action-card" aria-label="${esc(special ? special.name : ROLES[id].name)}">
+      <p class="act-main">${fmt(special ? text : ROLES[id].ability)}</p>${believes}${special ? '' : reminderTokens(id)}${quiet}${learned}${special ? '' : moreFold(id)}${done}
+    </section>`;
+  }
+  const intro = `<header><img src="${img}" alt=""><div><b>${esc(special ? special.name : ROLES[id].name)}</b>${seats.length ? `<small>${seats.map((i) => esc(g.seats[i].name)).join(', ')}</small>` : ''}</div>
       <button type="button" class="icon-btn" data-a="closeaction" aria-label="Close">${icon('close', 20)}</button></header>
-    ${special ? '' : `<div class="act-ability"><h4>Ability</h4><p>${fmt(ROLES[id].ability)}</p>${believes}${WIKI[id] ? `<button type="button" class="wiki-link" data-wikiopen="${id}">${icon('book', 13)}More in the wiki</button>` : ''}</div>`}
-    ${special || !NOTES[id] ? '' : `<div class="act-ability"><h4>Keep in mind</h4>${notesView(id)}</div>`}
-    ${special ? `<div class="act-tonight"><h4>${tab === 'first' ? 'First night' : 'Tonight'}</h4><p class="act-text">${fmt(text)}</p></div>` : ''}
-    ${entries.length ? `<div class="act-group"><h4>Show</h4>${entries.map((entry, n) => showButtons(entry, n, id)).join('')}</div>` : ''}
+      ${special ? `<div class="act-tonight"><h4>${tab === 'first' ? 'First night' : 'Tonight'}</h4><p class="act-text">${fmt(text)}</p></div>`
+    : `<div class="act-ability"><h4>Ability</h4><p>${fmt(ROLES[id].ability)}</p>${believes}${WIKI[id] ? `<button type="button" class="wiki-link" data-wikiopen="${id}">${icon('book', 13)}More in the wiki</button>` : ''}</div>
+      ${NOTES[id] ? `<div class="act-ability"><h4>Keep in mind</h4>${notesView(id)}</div>` : ''}`}`;
+  const tools = `${entries.length ? `<div class="act-group"><h4>Show</h4>${entries.map((entry, n) => showButtons(entry, n, id)).join('')}</div>` : ''}
     ${HAND_INFO.includes(id) ? `<div class="act-group"><h4>What they learned <small>Optional, for the chronicle</small></h4>
       <input class="field nofocus learned" data-learned="${id}" value="${esc(learnedNow(id))}" placeholder="For example: 1, yes, Seat 3" aria-label="What they learned" autocomplete="off"></div>` : ''}
-    ${kinds.length ? `<div class="act-group"><h4>Reminders <small>${g.hidden ? 'Show the grimoire to place them' : 'Tap one, then a player'}</small></h4>${reminders}</div>` : ''}
-    ${id === 'dawn' && night && g.phase % 2 ? `<button type="button" class="btn primary wide" data-a="dawnday">${icon('sun', 18)}Start ${phaseName(g.phase + 1)}</button>`
-    : night && list.includes(id) ? `<button type="button" class="btn primary wide" data-a="actnext">${icon('check', 18)}${list.indexOf(id) < list.length - 1 ? 'Done · next' : 'Done'}</button>` : ''}
+    ${kinds.length ? `<div class="act-group"><h4>Reminders <small>${g.hidden ? 'Show the grimoire to place them' : 'Tap one, then a player'}</small></h4>${reminders}</div>` : ''}`.trim();
+  return `<section class="action-card${enter ? ' enter' : ''}" aria-label="${esc(special ? special.name : ROLES[id].name)}">
+    ${intro}${tools}${done}
   </section>`;
 }

@@ -9,7 +9,8 @@ Play it online at https://nikolaosjp.github.io/botc/.
 ```
 index.html          the page: loads the stylesheets and scripts below, in order
 css/                one stylesheet per part (base, scenery, home, pages, board, sheets, draw, controls, night, chronicle,
-                    reference), then responsive.css for phones, tablets and short screens
+                    reference), then responsive.css for phones, tablets and short screens. As in the original,
+                    a list is a paper drawn out of the tabs on the right edge, to a first stop or in full
 js/core.js          constants, the in-memory state and helpers
 js/ui.js            icons, tokens, scenery and the page frame
 js/pages/           Home, New game, Scripts and History, the players' character sheet
@@ -23,6 +24,7 @@ js/main.js          routing, rendering and event wiring (loaded last)
 js/data/            character data, Storyteller notes and the wiki text
 js/lib/qr.js        the QR code encoder
 tools/make-data.mjs rebuilds js/data/characters.js, js/lib/qr.js and the copied art from a botcgrimoire checkout
+tools/check-responsive.mjs  checks the board's frame at phone, tablet and desktop sizes (node tools/check-responsive.mjs)
 assets/             art, fonts and scenery
 ```
 

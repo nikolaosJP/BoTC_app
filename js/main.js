@@ -11,6 +11,61 @@ function route() {
 }
 const VIEWS = { draw: drawView, compose: composeView, home: homeView, new: chooseView, setup: newGameView, scripts: scriptsView, script: scriptView, history: historyView, settings: settingsView, game: boardView, sheet: sheetView };
 
+// Measure after rendering so long names and additional menu items are accounted for.
+function positionMenu() {
+  const menu = overlay.querySelector('.menu');
+  if (!menu) return;
+  const { left, top, width, height } = safeViewport();
+  const anchor = app.querySelector(S.ui.menu ? `[data-seat="${S.ui.menu.seat}"]` : '.corner.tr');
+  if (!anchor) return;
+  const rect = anchor.getBoundingClientRect();
+  const maxX = left + width - menu.offsetWidth - 8;
+  const maxY = top + height - menu.offsetHeight - 8;
+  const x = S.ui.menu ? (rect.right + 6 <= maxX ? rect.right + 6 : rect.left - menu.offsetWidth - 6) : rect.right - menu.offsetWidth;
+  const y = S.ui.menu ? (rect.top <= maxY ? rect.top : rect.bottom - menu.offsetHeight) : rect.bottom + 4;
+  menu.style.left = Math.max(left + 8, Math.min(maxX, x)) + 'px';
+  menu.style.top = Math.max(top + 8, Math.min(maxY, y)) + 'px';
+}
+
+const rowId = row => row?.dataset.act ?? row?.dataset.focus;
+
+// The board's redraws replace its controls outright, so what moves between two of them is moved
+// here: the paper slides out of its tabs or back into them, and the seats glide to where the new
+// frame puts them. Short and eased, as the original's drawer is, and not at all for someone who
+// has asked their device for less motion.
+const boardMotion = typeof Element.prototype.animate === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAPER_SLIDE = { duration: 220, easing: 'cubic-bezier(.2,.72,.24,1)' };
+// A paper that has stepped away while a player is chosen counts as put away.
+const paperWidth = (drawer) => (drawer && getComputedStyle(drawer).visibility !== 'hidden' ? drawer.getBoundingClientRect().width : 0);
+function boardPlaces() {
+  const drawer = app.querySelector('.rail .drawer:not([inert])'); // not a paper already on its way out
+  const centre = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; };
+  return { drawer, width: paperWidth(drawer),
+    tokens: new Map(Array.from(app.querySelectorAll('.ring [data-seat], .ring [data-rem]'), (el) => [el.dataset.seat !== undefined ? `s${el.dataset.seat}` : `r${el.dataset.rem}`, centre(el)])) };
+}
+function moveBoard(before) {
+  const rail = app.querySelector('.rail'), drawer = rail?.querySelector('.drawer');
+  const width = paperWidth(drawer);
+  if (rail && Math.abs(width - before.width) > 1) {
+    const away = [{ transform: 'none', visibility: 'visible' }, { transform: `translateX(${before.width}px)`, visibility: 'visible' }];
+    if (!width && !drawer) {
+      // Shut: the paper that was there rides back in with its tabs, then is gone.
+      const ghost = before.drawer; ghost.inert = true; ghost.style.width = `${before.width}px`; ghost.style.flex = 'none';
+      rail.append(ghost); rail.classList.add('open');
+      const done = () => { ghost.remove(); if (!rail.querySelector('.drawer')) rail.classList.remove('open'); };
+      rail.animate(away, PAPER_SLIDE).finished.then(done, done);
+    } else if (!width) rail.animate(away, PAPER_SLIDE);
+    else if (!before.width) rail.animate([{ transform: `translateX(${width}px)` }, { transform: 'none' }], PAPER_SLIDE);
+    else drawer.animate([{ width: `${before.width}px` }, { width: `${width}px` }], PAPER_SLIDE); // from one stop to the other
+  }
+  for (const el of app.querySelectorAll('.ring [data-seat], .ring [data-rem]')) {
+    const was = before.tokens.get(el.dataset.seat !== undefined ? `s${el.dataset.seat}` : `r${el.dataset.rem}`);
+    if (!was) continue;
+    const r = el.getBoundingClientRect(), dx = was.x - (r.left + r.width / 2), dy = was.y - (r.top + r.height / 2), k = r.width ? was.w / r.width : 1;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1 || Math.abs(k - 1) > 0.01) el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transform: 'none' }], PAPER_SLIDE);
+  }
+}
+
 // On the same page and theme only the changing part is replaced, so the scenery keeps moving.
 function render() {
   const r = route();
@@ -20,7 +75,17 @@ function render() {
   tpl.innerHTML = VIEWS[r.name](r.arg, r.extra);
   const key = `${location.hash}|${S.theme}`;
   let swapped = false;
-  const scrolls = ['.drawer-body', '.action-card'].map((sel) => [sel, app.querySelector(sel)?.scrollTop ?? 0]);
+  const oldDrawer = app.querySelector('.drawer-body');
+  const oldList = oldDrawer?.dataset.list;
+  const oldId = rowId(oldDrawer?.querySelector('.ref.open'));
+  const nextId = rowId(tpl.content.querySelector('.ref.open'));
+  const anchor = nextId && oldDrawer?.querySelector(`[data-act="${nextId}"], [data-focus="${nextId}"]`);
+  const anchorY = anchor && anchor.getBoundingClientRect().top - oldDrawer.getBoundingClientRect().top;
+  const drawerTop = oldDrawer?.scrollTop ?? 0;
+  const openSections = Array.from(oldDrawer?.querySelectorAll('details[open]') ?? [], el => el.className);
+  const ringTop = app.querySelector('.ring-scroll')?.scrollTop ?? 0;
+  const cardTop = app.querySelector('.board-ui > .action-card')?.scrollTop ?? 0;
+  const places = boardMotion && app.dataset.key === key ? boardPlaces() : null;
   if (app.dataset.key === key) {
     for (const sel of ['.head-bar', 'main.col', '.board-ui', '.draw-ui']) {
       const a = app.querySelector(sel), b = tpl.content.querySelector(sel);
@@ -28,7 +93,26 @@ function render() {
     }
   }
   if (!swapped) app.replaceChildren(tpl.content);
-  if (swapped) for (const [sel, top] of scrolls) { const el = app.querySelector(sel); if (el) el.scrollTop = top; }
+  const drawer = app.querySelector('.drawer-body');
+  if (swapped && drawer && drawer.dataset.list === oldList) {
+    if (oldId === nextId) {
+      for (const section of drawer.querySelectorAll('details')) section.open = openSections.includes(section.className);
+    }
+    drawer.scrollTop = drawerTop;
+    // Keep the tapped row in place when the previous one collapses above it.
+    // For a low row or Done · next, leave enough room to read its first lines.
+    const row = drawer.querySelector('.ref.open');
+    if (row && oldId !== nextId && anchor) {
+      const y = row.getBoundingClientRect().top - drawer.getBoundingClientRect().top;
+      const limit = Math.max(0, drawer.clientHeight - 180);
+      drawer.scrollTop += y - Math.max(0, Math.min(anchorY, limit));
+      row.focus({ preventScroll: true });
+    }
+  }
+  const ring = app.querySelector('.ring-scroll'), card = app.querySelector('.board-ui > .action-card');
+  if (ring) ring.scrollTop = ringTop;
+  if (places && swapped) moveBoard(places);
+  if (card && !card.classList.contains('enter')) card.scrollTop = cardTop;
   // The board itself survives a redraw, so its state classes are kept in step here.
   const board = app.querySelector('.board');
   if (board) { board.classList.toggle('revealing', !!S.ui.revealing); board.classList.toggle('hiding', !!S.game?.hidden); }
@@ -40,6 +124,7 @@ function render() {
   app.dataset.key = key;
   const before = overlay.querySelector('.sheet-window'), label = before?.getAttribute('aria-label'), scrolled = before?.querySelector('.sheet-body')?.scrollTop ?? 0;
   overlay.innerHTML = overlayView();
+  positionMenu();
   if (overlay.querySelector('.wiki-lists')) wikiPrebuild();
   const after = overlay.querySelector('.sheet-window');
   if (after && label && after.getAttribute('aria-label') === label) {
@@ -60,6 +145,14 @@ function render() {
 
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-cardedit]')) return; // typing on a card does not close it
+  // As in the original, a tap on the board puts away a paper that lies over the seats. A plain tap
+  // on a seat, the reason to reach past the paper, still opens that seat's menu; any other tap only
+  // puts the paper away, so one meant for that never takes a reminder off.
+  if (lastFrame?.covering && S.ui.drawer && route().name === 'game' && !S.ui.placing && !S.ui.choosing && !overlay.innerHTML.trim()
+    && e.target.closest('.board') && !e.target.closest('.rail, .board-block, .bluffs, .action-card, .place-banner')) {
+    S.ui.drawer = null; S.ui.action = null; S.ui.focus = null;
+    if (!e.target.closest('.ring [data-seat]')) { render(); return; }
+  }
   const go = e.target.closest('[data-go]');
   if (go) { location.hash = go.dataset.go; return; }
   const t = e.target.closest('[data-a],[data-unlog],[data-actpick],[data-remsize],[data-focus],[data-act],[data-actshow],[data-actwords],[data-actseat],[data-actchoose],[data-pickshow],[data-place],[data-unplace],[data-seeas],[data-compose],[data-pick],[data-seat],[data-rem],[data-tab],[data-focus],[data-setrole],[data-addrem],[data-bluff],[data-showrole],[data-words],[data-winner],[data-pick-theme],[data-wiki],[data-wikied],[data-wikiopen],[data-fold]');
@@ -157,17 +250,16 @@ document.addEventListener('click', (e) => {
     S.ui.placing = null;
   } else if (d.seat !== undefined) {
     const i = +d.seat;
-    const r = t.getBoundingClientRect();
-    const left = r.right + 196 < innerWidth ? `left:${r.right + 6}px` : `right:${innerWidth - r.left + 6}px`;
-    const top = r.top + 260 < innerHeight ? `top:${Math.max(8, r.top)}px` : `bottom:${Math.max(8, innerHeight - r.bottom)}px`;
     close();
-    S.ui.menu = { seat: i, pos: `${left};${top}` };
+    S.ui.menu = { seat: i };
   } else if (d.rem) {
     const [i, k] = d.rem.split(':').map(Number);
     snapshot();
     logOff(g.seats[i].rems[k].role, g.seats[i].rems[k].label, i);
     g.seats[i].rems.splice(k, 1);
   } else if (d.tab) {
+    if (lastFrame?.compact) S.ui.panel = false;
+    S.ui.choosing = null;
     S.ui.drawer = S.ui.drawer === d.tab ? null : d.tab;
     S.ui.action = null; S.ui.focus = null; S.ui.placing = null;
   } else if (d.setrole !== undefined) {
@@ -227,6 +319,7 @@ document.addEventListener('keydown', (e) => {
   // Escape hides a drawn token, as in the original, before anyone else sees it.
   if (e.key === 'Escape' && (S.ui.placing || S.ui.choosing)) { S.ui.placing = null; S.ui.choosing = null; render(); return; }
   if (e.key === 'Escape' && route().name === 'draw' && S.game?.draw?.turn && S.game.draw.turn.phase !== 'pick') { S.game.draw.turn.phase = 'covered'; render(); return; }
+  if (e.key === 'Escape' && !overlay.innerHTML.trim() && app.querySelector('.compact .ref.open')) { ACTIONS.closeaction(); render(); return; }
   if (e.key === 'Escape' && overlay.innerHTML.trim()) { close(); S.ui.about = false; render(); }
   if (e.key === 'Enter' && e.target.matches('[data-name]')) { ACTIONS.savename(); render(); }
   if (e.key === 'Enter' && e.target.matches('[data-learned]')) e.target.blur();
@@ -242,8 +335,35 @@ document.addEventListener('keydown', (e) => {
 addEventListener('hashchange', () => {
   if (route().name !== 'compose' && S.draft?.id) S.draft = null; // leaving an edit discards it
   S.ui = { drawer: S.ui.drawer, wide: S.ui.wide, all: S.ui.all, panel: S.ui.panel && route().name === 'game' }; render(); });
-let resizeTimer;
-addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 120); });
+// Keep the live field mounted while the soft keyboard changes the viewport.
+let resizeTimer, renderedWidth = innerWidth, pendingResize = false;
+function resizeView() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const field = document.activeElement;
+    const editing = field.matches('input:not([type=checkbox]):not([type=file]), textarea');
+    if (editing && renderedWidth === innerWidth) { pendingResize = true; return; }
+    pendingResize = false;
+    renderedWidth = innerWidth;
+    const attr = editing && field.getAttributeNames().find(name => name.startsWith('data-'));
+    const start = field.selectionStart, end = field.selectionEnd;
+    render();
+    const replacement = attr && document.querySelector('[' + attr + ']');
+    if (replacement) {
+      replacement.value = field.value;
+      replacement.focus();
+      if (start != null) replacement.setSelectionRange(start, end);
+    }
+  }, 120);
+}
+addEventListener('resize', resizeView);
+document.addEventListener('focusout', () => { if (pendingResize) resizeView(); });
+window.visualViewport?.addEventListener('resize', () => {
+  const view = window.visualViewport;
+  if (view.scale !== 1) return;
+  document.documentElement.style.setProperty('--visible-height', view.height + 'px');
+  if (document.activeElement.matches('input, textarea')) document.activeElement.scrollIntoView({ block: 'nearest' });
+});
 // The phase clock on the board.
 // Each second: the phase's elapsed time, and a running discussion timer, redrawn when it runs out.
 setInterval(() => {

@@ -101,7 +101,7 @@ function wikiPage(id) {
   const sections = w && !w.missing ? WIKI_SECTIONS.filter(([k]) => w[k]?.length).map(([k, title]) =>
     `<h3 class="rules-head">${esc(title(r.name))}</h3><ul${k === 'howToRun' ? ' class="steps"' : ''}>${w[k].map((x) => `<li>${inkNames(x).replace(/^(Good|Evil):/, '<b class="side">$1:</b>')}</li>`).join('')}</ul>`).join('')
     : '<p class="muted">There are no notes for this character yet.</p>';
-  return `<div class="wiki-page"><div class="wiki-top">${token(id, 120, { named: true })}<div><h2>${esc(r.name)}</h2>
+  return `<div class="wiki-page"><div class="wiki-top">${token(id, innerWidth < 600 ? 80 : 120, { named: true })}<div><h2>${esc(r.name)}</h2>
       <small class="label ${r.team}">${esc(TEAM_LABEL[r.team].replace(/s$/, ''))} · ${esc(DATA.editions[r.edition]?.name ?? '')}</small>
       <p class="wiki-ability">${inkNames(r.ability)}</p></div></div>
     <div class="rules-read">${sections}</div>

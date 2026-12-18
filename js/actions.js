@@ -120,7 +120,7 @@ const ACTIONS = {
   nextphase() {
     const g = S.game; if (g.phase === 0 && !g.seats.some((st) => st.role)) return; snapshot();
     if (g.phase === 0) logCast(g);
-    g.phase++; g.phaseStart = Date.now(); if (g.phase === 1) g.startedAt ??= Date.now(); g.timer = isDay(g) ? { ...defaultTimer(g), deadline: Date.now() + dayLength(g) } : null; g.nightDone = []; close(); S.ui.action = null; S.ui.focus = null; if (g.phase % 2) { S.ui.drawer = g.phase === 1 ? 'first' : 'other'; } },
+    g.phase++; g.phaseStart = Date.now(); if (g.phase === 1) g.startedAt ??= Date.now(); g.timer = isDay(g) ? { ...defaultTimer(g), deadline: Date.now() + dayLength(g) } : null; g.nightDone = []; close(); S.ui.action = null; S.ui.focus = null; if (g.phase % 2) { S.ui.drawer = g.phase === 1 ? 'first' : 'other'; } else if (lastFrame?.covering) S.ui.drawer = null; }, // a paper lying over the seats is put away for the day
   prevphase() { snapshot(); const g = S.game; g.phase = Math.max(0, g.phase - 1); g.phaseStart = Date.now(); if (!g.phase) g.startedAt = null; g.timer = null; close(); },
   timerstart() { changeTimer('start'); },
   boardsettings() { close(); S.ui.sheet = { type: 'boardsettings' }; },

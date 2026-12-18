@@ -19,7 +19,7 @@ const disguiseRow = (of, shown) => `<div class="disguise">${shown
   ? `<img src="${art(shown)}" alt=""><span>${esc(ROLES[of].name)} sees: <b>${esc(ROLES[shown].name)}</b></span>
      <button type="button" class="link" data-a="disguise" data-of="${of}">Change</button><button type="button" class="link" data-a="cleardisguise" data-of="${of}">Clear choice</button>`
   : `<button type="button" class="btn small" data-a="disguise" data-of="${of}">${icon('show', 18)}Choose what the ${esc(ROLES[of].name)} sees</button><small>Or the deal picks one.</small>`}</div>`;
-// How many players, and what that many are made of, as one panel: each column a label over a value.
+// How many players, and what that many are made of, as one panel: each column a value over its label.
 function playersPanel(count) {
   const n = COUNTS[count];
   return `<div class="players-panel">

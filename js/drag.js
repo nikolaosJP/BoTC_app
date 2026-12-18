@@ -10,7 +10,7 @@ const ringOf = (s, rs, dist) => Math.max(0, Math.min(3, Math.round((dist - remRi
 document.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || !S.game || route().name !== 'game' || drag) return;
   const el = e.target.closest('.ring [data-seat], .ring [data-rem]');
-  if (!el || e.target.closest('.add-rem')) return;
+  if (!el || e.target.closest('.add-rem') || S.ui.placing || S.ui.choosing) return;
   const ring = el.closest('.ring'), seat = el.dataset.seat !== undefined;
   const i = seat ? +el.dataset.seat : +el.dataset.rem.split(':')[0];
   const at = (x) => ({ x, left: parseFloat(x.style.left), top: parseFloat(x.style.top) });
@@ -80,3 +80,48 @@ document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.pointer) { drag = null; render(); } });
 // The click that ends a drag is not a tap.
 document.addEventListener('click', (e) => { if (dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
+// Pulling the paper by its tabs or, under a finger, by the paper itself, as the original's drawer is
+// pulled: it follows the hand and on release settles at the nearest of three places, shut, the
+// first stop or the whole paper. The seats wait where they are until it settles.
+let pull = null;
+const pullWidth = (e) => Math.max(0, Math.min(lastFrame.mw, pull.w0 + pull.x0 - e.clientX));
+document.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || !e.isPrimary || !S.game || route().name !== 'game' || pull || S.ui.placing || S.ui.choosing) return;
+  const tab = e.target.closest('.rail .tab'), paper = !tab && e.pointerType !== 'mouse' && e.target.closest('.rail .drawer');
+  if (!tab && !paper) return;
+  if (e.target.closest('input, textarea')) return;
+  pull = { pointer: e.pointerId, x0: e.clientX, y0: e.clientY, w0: S.ui.drawer ? lastFrame.dw : 0, tab: tab?.dataset.tab, moved: false };
+});
+document.addEventListener('pointermove', (e) => {
+  if (!pull || e.pointerId !== pull.pointer) return;
+  const dx = pull.x0 - e.clientX, dy = e.clientY - pull.y0;
+  if (!pull.moved) {
+    if (Math.abs(dy) > Math.max(5, Math.abs(dx))) { pull = null; return; } // a vertical stroke scrolls the list
+    if (Math.abs(dx) < 5) return;
+    pull.moved = true;
+    // From shut, the tab under the hand names the list that comes out.
+    if (!S.ui.drawer) S.ui.drawer = pull.tab ?? 'chars';
+    S.ui.pull = { w: pullWidth(e), reserve: lastFrame.reserve };
+    render();
+    app.querySelector('.rail')?.classList.add('pulling');
+  }
+  e.preventDefault();
+  S.ui.pull.w = pullWidth(e);
+  app.querySelector('.board-ui')?.style.setProperty('--drawer', `${S.ui.pull.w}px`);
+}, { passive: false });
+const endPull = (e) => {
+  if (!pull || e.pointerId !== pull.pointer) return;
+  const { moved } = pull; pull = null;
+  if (!moved) return;
+  const w = e.type === 'pointerup' ? S.ui.pull.w : -1, { cw, mw } = lastFrame;
+  S.ui.pull = null;
+  if (e.type === 'pointerup') { dragged = true; setTimeout(() => { dragged = false; }); } // the click that ends a pull is not a tap on a tab or a row
+  if (w >= 0) {
+    if (w < cw / 2) { S.ui.drawer = null; S.ui.action = null; S.ui.focus = null; }
+    else S.ui.wide = w >= (cw + mw) / 2;
+  }
+  render();
+};
+document.addEventListener('pointerup', endPull);
+document.addEventListener('pointercancel', endPull);

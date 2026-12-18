@@ -31,13 +31,14 @@ function setupChecklist(g, empty) {
   const prepRow = prep.length ? item(left.length ? 'todo' : 'done', 'Before the first night', `${left.length ? 'Place these reminders before waking anyone:' : 'Setup reminders are placed.'}
     <span class="prep-list">${prep.map((id) => {
       const zero = id === 'librarian' && !unprepared(id).length && !placedOf(id, 'Outsider').length;
-      // One chip per token: tap to place it, or to move it once placed; the × takes it off.
+      // One chip per token: tap to place it, or to move it once placed; the × takes it off. A character's
+      // chips stay together on one line.
       const chips = PREPARE[id].map((label) => {
         const at = placedOf(id, label)[0];
         return at ? `<span class="prep-chip done"><button type="button" data-place="${id}|${esc(label)}" title="Move ${esc(label)}">${icon('check', 12)}${esc(label)} · ${esc(g.seats[at[0]].name)}</button><button type="button" class="x" data-unplace="${at[0]}:${at[1]}" aria-label="Take ${esc(label)} off" title="Take it off">${icon('close', 11)}</button></span>`
           : `<button type="button" class="chip" data-place="${id}|${esc(label)}">${esc(label)}</button>`;
       }).join('');
-      return `<span class="prep"><img src="${art(id)}" alt=""><b>${esc(ROLES[id].name)}</b>${zero ? '<small>No Outsider in play: learns zero</small>' : chips}
+      return `<span class="prep"><img src="${art(id)}" alt=""><b>${esc(ROLES[id].name)}</b>${zero ? '<small>No Outsider in play: learns zero</small>' : `<span class="prep-chips">${chips}</span>`}
         <span class="prep-ability">${esc(ROLES[id].ability)}</span></span>`;
     }).join('')}</span>`) : '';
   const ready = !empty && (!wanted || bluffs.length === 3) && !left.length;

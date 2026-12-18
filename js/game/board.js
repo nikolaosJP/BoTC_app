@@ -74,42 +74,80 @@ function newGame() {
 
 // The board's frame, after the original's (boardLayout.ts and boardGeometry.ts): Undo and Redo in
 // the top left, the eye in the top right, the bluffs and the phase plaque at the foot. The
-// drawer of names docks beside the board while the board keeps 520 px on an upright window or 760 px
-// on one on its side, and otherwise slides over the seats without moving them. An upright window
+// drawer docks when the remaining space can fit a usable board and otherwise overlays it. An upright window
 // keeps its foot as a band the seats stay above; on its side the ring may rise between the corners.
+// A list opens as the original's does: a paper drawn out from the tabs on the right edge, to a
+// first stop that shows names and a second, the whole paper, for reading. Where the seats keep a
+// board worth reading beside the paper they move aside and stay in view. Where they cannot, as on
+// an upright phone, nothing moves: the paper lies over them, a pull draws it back for a look, and a
+// tap on the board puts it away.
 let lastFrame = null; // the frame the board was last drawn in, for menus that open from its controls
-const TABS = 44, TOOLBAR = 68, EDGE = 12, CARD = 340;
-// The drawer opens compact, names only, or wide, every row's text showing: the original's two stops,
-// reached there by dragging the tabs and here by the key in the drawer's top row.
-const drawerWidth = (vw, wide) => (wide ? Math.min(540, vw <= 480 ? vw - TABS - 8 : Math.floor(vw * 0.6)) : vw <= 480 ? 168 : 192);
-const widenKey = () => `<button type="button" class="icon-btn ink widen" data-a="widen" aria-label="${S.ui.wide ? 'Narrower' : 'Wider'}" title="${S.ui.wide ? 'Narrower: names only' : 'Wider: every character\'s text'}">${icon(S.ui.wide ? 'chevronRight' : 'back', 18)}</button>`;
+const TABS = 32, TOOLBAR = 68, EDGE = 12, CARD = 340; // TABS: the index tabs' width, slimmer than the original's 40
+// The paper's two stops, reached by its key or by pulling it. A phone's first stop is the original's
+// 168 px, and wider, for the abilities it prints, by whatever a board of 320 px can spare.
+const compactWidth = (vw, pocket) => (pocket ? Math.max(168, Math.min(240, vw - TABS - 320)) : vw <= 480 ? 168 : 192);
+const maximumWidth = (vw) => Math.max(0, Math.min(540, vw <= 480 ? vw - TABS - 8 : Math.floor(vw * 0.6)));
+const widenKey = () => `<button type="button" class="icon-btn ink widen" data-a="widen" aria-label="${S.ui.wide ? 'Narrower' : 'Wider'}" title="${S.ui.wide ? 'Narrower: beside the seats' : 'Wider: the whole paper'}">${icon(S.ui.wide ? 'chevronRight' : 'back', 18)}</button>`;
+// CSS resolves the device insets in pixels, including landscape cutouts.
+function safeViewport() {
+  const style = getComputedStyle(document.documentElement);
+  const inset = edge => parseFloat(style.getPropertyValue('--safe-' + edge)) || 0;
+  const left = inset('left'), top = inset('top');
+  return { left, top, width: innerWidth - left - inset('right'), height: innerHeight - top - inset('bottom') };
+}
 function boardFrame(g, drawer, acting) {
-  const vw = innerWidth, vh = innerHeight, upright = vh >= vw, phone = vw < 768;
-  const dw = drawerWidth(vw, S.ui.wide);
-  const docked = !!drawer && vw - TABS - (upright ? 520 : 760) >= dw;
-  const side = TABS + (docked ? dw : 0);
-  const cardSide = acting && vw - side - CARD >= 640;
-  const columnWidth = vw - side - (cardSide ? CARD : 0);
+  const { width: vw, height: vh } = safeViewport();
+  const upright = vh >= vw, phone = vw < 768;
+  const pocket = upright ? vw < 600 : vh < 500; // a phone, either way up
+  const mw = maximumWidth(vw), cw = Math.min(compactWidth(vw, pocket), mw);
+  // While the paper is pulled by hand its width follows the finger and the seats wait where they were.
+  const pull = drawer ? S.ui.pull : null;
+  const stop = S.ui.wide ? mw : cw, dw = pull ? pull.w : stop;
+  const compact = vw < 1200 || vh < 560 || vw - TABS - stop - CARD < 640;
+  const cardSide = acting && !compact;
   const short = vh < 560;
-  const well = phone ? 46 : 62;
+  const well = phone ? 36 : 62; // the Demon's bluffs, three small wells on a phone
   const bluffs = { width: 3 * (well + 2) + 2, height: well + 2 + (short ? 0 : 16) };
   const plaqueW = vw < 380 ? 140 : 160, plaqueH = isDay(g) ? 104 : 64;
   const keys = { left: EDGE, top: EDGE, width: 2 * 48 + 2, height: 50 };
   const toolbar = { left: vw - EDGE - 48, top: EDGE, width: 48, height: 50 };
-  const footHeight = 2 * EDGE + Math.max(plaqueH, bluffs.height), statusHeight = upright ? footHeight : 0;
-  const controls = { top: [keys, toolbar], bottom: upright ? [] : [
-    { left: EDGE, top: vh - EDGE - bluffs.height, ...bluffs },
-    { left: vw - EDGE - plaqueW, top: vh - EDGE - plaqueH, width: plaqueW, height: plaqueH }] };
+  const choosing = !!(S.ui.placing || S.ui.choosing) && !g.hidden;
   const n = g.seats.length;
-  const around = fitRingAroundControls({ width: columnWidth, height: vh - statusHeight }, n, controls);
-  // When it can't, the seats take the band between the toolbar and the foot, and scroll if they must.
-  const ring = around?.geometry ?? fitRing({ width: columnWidth, height: Math.max(0, vh - TOOLBAR - footHeight) }, n);
-  const top = around ? around.top : TOOLBAR;
+  // The seats in the column a paper of some width leaves them.
+  const seated = (reserve, docked) => {
+    const side = TABS + reserve, columnWidth = vw - side - (cardSide ? CARD : 0);
+    // Keep the plaque clear of the list when the board has room for both corners.
+    const plaqueOffset = compact && docked && vw - dw >= (phone ? 350 : 390) ? dw : 0;
+    // Beside the seats the paper's own top row asks for the player; over them it steps away, and
+    // the words stand in a band at the foot.
+    const asking = compact && docked && choosing;
+    const selecting = compact && choosing && !asking;
+    const footHeight = selecting ? 92 : 2 * EDGE + Math.max(plaqueH, bluffs.height);
+    const statusHeight = upright || selecting ? footHeight : 0;
+    const controls = { top: [keys, toolbar], bottom: statusHeight ? [] : [
+      { left: EDGE, top: vh - EDGE - bluffs.height, ...bluffs },
+      { left: vw - plaqueOffset - EDGE - plaqueW, top: vh - EDGE - plaqueH, width: plaqueW, height: plaqueH }] };
+    const around = fitRingAroundControls({ width: columnWidth, height: vh - statusHeight }, n, controls);
+    // When it can't, the seats take the band between the toolbar and the foot, and scroll if they must.
+    const band = Math.max(0, vh - TOOLBAR - footHeight);
+    const ring = around?.geometry ?? fitRing({ width: columnWidth, height: band }, n);
+    return { side, columnWidth, plaqueOffset, asking, statusHeight, ring, top: around ? around.top : TOOLBAR,
+      visible: vh - (around ? statusHeight : footHeight) - (around ? around.top : TOOLBAR) };
+  };
+  // The seats give the paper its width while they keep a board worth reading: the original's 520 px
+  // upright or 760 on its side where a card also opens beside them, and 320 px on smaller screens.
+  // A narrower column holds a ring but leaves no room between its seats for their reminders.
+  const roomBeside = (w) => vw - TABS - w >= (compact ? 320 : upright ? 520 : 760);
+  const reserve = !drawer ? 0 : pull ? pull.reserve : roomBeside(stop) ? stop : roomBeside(cw) ? cw : 0;
+  const docked = !!drawer && !pull && reserve >= stop; // the paper covers no seat
+  const seats = seated(reserve, docked);
   // The tabs centre between the toolbar and the plaque, and turn to icons when their words don't fit.
   const clearance = plaqueH + 2 * EDGE;
   const iconTabs = vh - TOOLBAR - clearance < 470;
-  return { vw, vh, upright, phone, docked, dw, side, cardSide, columnWidth, statusHeight, top, ring, well, short, plaqueW, plaqueH,
-    keys, toolbar, clearance, iconTabs, visible: vh - (around ? statusHeight : footHeight) - top };
+  // A phone's whole paper is a page: larger words, and an open night step with nothing folded.
+  const page = pocket && !!drawer && stop >= 280 && S.ui.wide;
+  return { vw, vh, pocket, page, compact, upright, phone, docked, covering: !!drawer && reserve < dw, reserve, dw, cw, mw, cardSide, well, short, plaqueW, plaqueH,
+    keys, toolbar, clearance, iconTabs, ...seats };
 }
 
 // The plus on a seat's rim that adds a reminder, as the original has it. A mouse reveals it by
@@ -148,7 +186,11 @@ function boardView() {
   const { size: s, positions: pts, band } = frame.ring, W = band.width, H = band.height;
   const left = Math.max(0, (frame.columnWidth - W) / 2); // a band wider than the column (very narrow windows) starts at its edge
   const rs = Math.round(Math.max(28, s * REMINDER_SIZES[S.reminderSize]));
-  const at = g.seats.map((st, i) => (st.pos ? { x: st.pos.fx * W, y: st.pos.fy * H } : pts[i]));
+  // A hand-positioned seat may be closer to the edge after rotation.
+  const at = g.seats.map((st, i) => st.pos ? {
+    x: Math.max(s / 2, Math.min(W - s / 2, st.pos.fx * W)),
+    y: Math.max(s / 2, Math.min(H - s / 2 - 18, st.pos.fy * H)),
+  } : pts[i]);
   // The banner for tapping a player never covers a seat: in the top row between the keys and the
   // toolbar when that is clear, else at the clear spot nearest the middle of the table, on one line
   // or two, else docked at an upright board's foot over the bluffs and the plaque, as the original
@@ -166,7 +208,8 @@ function boardView() {
     return null;
   };
   const gapL = frame.keys.left + frame.keys.width + 8, gapR = frame.toolbar.left - 8, gapW = Math.min(440, gapR - gapL);
-  const banner = (gapW >= 300 && clear((gapL + gapR) / 2 - gapW / 2, EDGE, gapW, 48) ? { top: EDGE + 4, left: (gapL + gapR) / 2, max: gapW } : null)
+  const banner = frame.compact ? { left: frame.vw / 2, max: frame.vw - 24, top: frame.vh - 86, foot: true }
+    : (gapW >= 300 && clear((gapL + gapR) / 2 - gapW / 2, EDGE, gapW, 48) ? { top: EDGE + 4, left: (gapL + gapR) / 2, max: gapW } : null)
     ?? middle() ?? (frame.upright ? { top: frame.vh - EDGE - 48, left: frame.vw / 2, max: frame.vw - 24, foot: true } : { top: TOOLBAR, left: frame.vw / 2, max: Math.min(440, frame.vw - 24) });
   const focusSeats = S.ui.focus ? g.seats.flatMap((st, i) => (st.role === S.ui.focus ? [i] : [])) : [];
   const seats = g.seats.map((st, i) => {
@@ -182,13 +225,13 @@ function boardView() {
       <span class="flipper${hidden || S.ui.revealing ? ' down' : ''}" style="--d:${i * 70}ms"><span class="flip-face"${hidden ? ' aria-hidden="true"' : ''}>${token(st.role, s, { evil: st.evil, dead: st.dead, named: true })}</span>
         <span class="flip-face face-back">${tokenBack(s).replace('class="token"', `class="token${st.dead ? ' dead' : ''}"`)}</span></span>${st.dead && st.ghost ? ghostSkull : ''}
       ${st.shown && !hidden ? `<span class="shown" title="Sees the ${esc(ROLES[st.shown].name)}">${token(st.shown, Math.round(s * 0.4), { named: false })}</span>` : ''}
-      ${!hidden && g.phase <= 1 && unprepared(st.role).length ? `<span class="prep-badge" style="${tokenShadow(18)}" title="Setup needed before the first night: ${esc(unprepared(st.role).join(', '))}"></span>` : ''}
+      ${!hidden && g.phase <= 1 && unprepared(st.role).length ? `<span class="prep-badge" title="Setup needed before the first night: ${esc(unprepared(st.role).join(', '))}"></span>` : ''}
       <span class="seat-name">${esc(st.name)}</span>${hidden || S.ui.placing || S.ui.choosing ? '' : addBadge(st, p, s, W, H, i)}</span>`;
   }).join('');
   const phaseIcon = g.phase === 0 ? 'setup' : g.phase % 2 ? 'order' : 'sun';
   const placing = (S.ui.placing || S.ui.choosing) && !hidden;
-  const cardRight = frame.cardSide ? frame.side + EDGE : TABS + (drawer ? frame.dw : 0) + EDGE;
-  const ui = [frame.phone && 'phone', frame.cardSide ? '' : 'card-over', placing && 'placing', frame.iconTabs && 'icon-tabs', frame.short && 'short', placing && banner.foot && 'banner-foot'].filter(Boolean).join(' ');
+  const cardRight = frame.side + EDGE;
+  const ui = [frame.pocket && 'pocket', frame.page && 'page', frame.covering && 'covering', frame.plaqueOffset && 'side-plaque', frame.compact && 'compact', frame.phone && 'phone', placing && 'placing', frame.iconTabs && 'icon-tabs', frame.short && 'short', placing && !frame.asking && banner.foot && 'banner-foot'].filter(Boolean).join(' ');
   return `<div class="board${S.ui.revealing ? ' revealing' : ''}">${boardBackground()}<div class="board-ui ${ui}" style="--side:${frame.side}px;--drawer:${frame.dw}px;--card-right:${cardRight}px;--clearance:${frame.clearance}px;--plaque-width:${frame.plaqueW}px">
     <div class="ring-scroll" style="top:${frame.top}px;width:${frame.columnWidth}px;height:${frame.visible}px">
       <div class="ring${s < SEAT_METRICS.largeName.from ? ' small-names' : ''}" style="left:${left}px;width:${W}px;height:${H}px" data-w="${W}" data-h="${H}" data-s="${s}" data-rs="${rs}">${seats}</div></div>
@@ -200,9 +243,9 @@ function boardView() {
       <span class="phase">${icon(phaseIcon, 18)}<b>${phaseName(g.phase)}</b>${g.phase ? `<span class="time" title="Game time">${clock(gameTime(g))}</span>` : ''}${icon(S.ui.panel ? 'chevronDown' : 'chevronUp', 14)}</span>
       ${countsLine(g)}${isDay(g) ? quickReading(g) : ''}</button>${isDay(g) ? quickKey(g) : ''}</div>
     ${railView(frame)}
-    ${acting ? actionPanel(g) : (actionShown = null, '')}
-    ${S.ui.choosing ? `<div class="place-banner" style="top:${banner.top}px;left:${banner.left}px;max-width:${banner.max}px">Tap a player to show their character<button type="button" class="link" data-a="cancelchoose">Cancel</button></div>` : ''}
-    ${S.ui.placing ? `<div class="place-banner" style="top:${banner.top}px;left:${banner.left}px;max-width:${banner.max}px">Tap a player for <b>${esc(S.ui.placing.label)}</b> <span>(${esc(ROLES[S.ui.placing.role].name)})</span><button type="button" class="link" data-a="cancelplace">Cancel</button></div>` : ''}
+    ${frame.cardSide ? actionPanel(g) : ''}
+    ${frame.asking ? '' : S.ui.choosing ? `<div class="place-banner" style="top:${banner.foot ? 'auto' : banner.top + 'px'};left:${banner.left}px;max-width:${banner.max}px">Tap a player to show their character<button type="button" class="link" data-a="cancelchoose">Cancel</button></div>` : ''}
+    ${frame.asking ? '' : S.ui.placing ? `<div class="place-banner" style="top:${banner.foot ? 'auto' : banner.top + 'px'};left:${banner.left}px;max-width:${banner.max}px">Tap a player for <b>${esc(S.ui.placing.label)}</b> <span>(${esc(ROLES[S.ui.placing.role].name)})</span><button type="button" class="link" data-a="cancelplace">Cancel</button></div>` : ''}
   </div></div>`;
 }
 
@@ -211,6 +254,7 @@ function railView(frame = lastFrame) {
   const tabs = [['chars', 'Characters'], ['first', 'First night'], ['other', 'Other nights'], ['bio', 'Chronicle']];
   const g = S.game;
   let body = '';
+  if (!frame.cardSide) actionShown = null;
   if (tab === 'chars') {
     const all = S.ui.all;
     const play = inPlay();
@@ -225,11 +269,16 @@ function railView(frame = lastFrame) {
     body = nightRows(tab).map((id) => (SPECIAL[id] ? refRow(id, SPECIAL[id].name, `assets/night/${id}.webp`, SPECIAL[id][tab], [], 'special')
       : refRow(id, ROLES[id].name, art(id), ROLES[id][tab], seatsOf(id)))).join('');
   }
-  const tabIcon = { chars: icon('script', 22), first: `${icon('order', 22)}<sup>1</sup>`, other: `${icon('order', 22)}<sup>2+</sup>`, bio: icon('book', 22) };
+  const tabIcon = { chars: icon('script', 18), first: `${icon('order', 18)}<sup>1</sup>`, other: `${icon('order', 18)}<sup>2+</sup>`, bio: icon('book', 18) };
+  const segment = `<div class="segment"><button type="button" class="${S.ui.all ? '' : 'on'}" data-a="inplay">In play</button><button type="button" class="${S.ui.all ? 'on' : ''}" data-a="all">All</button></div>`;
+  // While a player is being chosen beside an open paper, its top row asks for them and nothing moves.
+  const head = frame.asking ? `<div class="drawer-head asking" role="status">${S.ui.choosing ? '<span>Tap a player to show their character</span>'
+    : `<span>Tap a player for <b>${esc(S.ui.placing.label)}</b> <small>(${esc(ROLES[S.ui.placing.role].name)})</small></span>`}<button type="button" class="link" data-a="${S.ui.choosing ? 'cancelchoose' : 'cancelplace'}">Cancel</button></div>`
+    : tab === 'bio' ? '' : `<div class="drawer-head">${segment}${widenKey()}</div>`;
   return `<div class="rail${tab ? ' open' : ''}${frame?.docked ? ' docked' : ''}">
-    <div class="tabs">${tabs.map(([k, label]) => `<button type="button" class="tab${tab === k ? ' on' : ''}" data-tab="${k}" aria-label="${label}" title="${label}"><span class="tab-word">${label}</span><span class="tab-icon">${tabIcon[k]}</span></button>`).join('')}</div>
-    ${tab ? `<aside class="drawer${tab === 'bio' ? ' bio-drawer' : ''}">${tab === 'bio' ? '' : `<div class="drawer-head"><div class="segment"><button type="button" class="${S.ui.all ? '' : 'on'}" data-a="inplay">In play</button><button type="button" class="${S.ui.all ? 'on' : ''}" data-a="all">All</button></div>${widenKey()}</div>`}
-      <div class="drawer-body">${body}</div></aside>` : ''}</div>`;
+    <div class="tabs">${tabs.map(([k, label]) => `<button type="button" class="tab${tab === k ? ' on' : ''}" data-tab="${k}" aria-expanded="${tab === k}" aria-label="${label}" title="${label}"><span class="tab-word">${label}</span><span class="tab-icon">${tabIcon[k]}</span></button>`).join('')}</div>
+    ${tab ? `<aside class="drawer${tab === 'bio' ? ' bio-drawer' : ''}">${head}
+      <div class="drawer-body" data-list="${tab}">${body}</div></aside>` : ''}</div>`;
 }
 const seatsOf = (id) => S.game.seats.flatMap((st, i) => (st.role === id || st.shown === id || (id === 'drunk' && isDrunkSeat(st)) ? [i] : []));
 // The steps of tonight's order, as the drawer lists them: in play only, unless All is chosen.
@@ -242,7 +291,14 @@ function refRow(id, name, img, text, seats, kind = ROLES[id]?.team ?? '') {
   const reading = S.ui.drawer === 'chars';
   const open = reading ? S.ui.focus === id : S.ui.action?.id === id;
   const done = !reading && (S.game.nightDone ?? []).includes(id);
-  return `<button type="button" class="ref ${kind}${open ? ' open' : ''}${done ? ' done' : ''}${seats.length && seats.every((i) => S.game.seats[i].dead) ? ' gone' : ''}" ${reading ? `data-focus="${id}"` : `data-act="${id}"`}>
+  // A row shows its name until it is tapped, as the original's do: then a character shows its
+  // ability, and a night step its ability, reminder tokens and Done. Under either, one quiet line
+  // opens on the notes and the wiki. The whole paper is for reading, so there
+  // every row shows its text.
+  const inlineNight = !reading && open && lastFrame.compact;
+  const more = reading && open ? `<div class="ref-more-row">${moreFold(id)}</div>` : '';
+  const showText = (reading && open) || (!inlineNight && S.ui.wide && text);
+  return `<button type="button" aria-expanded="${open}" class="ref ${kind}${open ? ' open' : ''}${done ? ' done' : ''}${seats.length && seats.every((i) => S.game.seats[i].dead) ? ' gone' : ''}" ${reading ? `data-focus="${id}"` : `data-act="${id}"`}>
     <img src="${img}" alt=""><span><b>${esc(name)}${PREPARE[id] && S.ui.drawer === 'first' ? `<i class="prep-star${unprepared(id).length ? ' due' : ''}" title="Needs setup before the first night"></i>` : ''}</b>${seats.length ? `<small>${seats.map((i) => esc(S.game.seats[i].name) + (S.game.seats[i].shown === id ? ' (sees)' : '')).join(', ')}</small>` : ''}</span>
-    ${(reading && open) || (S.ui.wide && text) ? `<p>${fmt(text)}</p>` : ''}${reading && open ? `${notesView(id)}${WIKI[id] ? `<span class="wiki-link" role="link" tabindex="0" data-wikiopen="${id}">${icon('book', 13)}More in the wiki</span>` : ''}` : ''}</button>`;
+    ${showText ? `<p>${fmt(text)}</p>` : ''}</button>${more}${inlineNight ? actionPanel(S.game, true) : ''}`;
 }

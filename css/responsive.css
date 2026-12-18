@@ -1,27 +1,23 @@
 /* Screen sizes. The board's frame is worked out in boardFrame (js/game/board.js) after the original
    app's rules, which marks the board's controls .phone under 768 px wide, .short under 560 px tall,
-   .icon-tabs when the tabs' words don't fit, and .card-over when the night card lies over the seats. */
+   .icon-tabs when labels don't fit, and .compact for drawer-based details. */
 
-/* Phones: smaller bluffs, and the night card comes up from the foot, full width, over the plaque. */
-.board-ui.phone .well { width: 46px; height: 46px; }
-.board-ui.phone .action-card { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; border-radius: 14px 14px 0 0; z-index: 6; }
+/* Phones use smaller bluffs. */
+.board-ui.phone .well { width: 36px; height: 36px; }
+.board-ui.phone .bluffs small { font-size: 10.5px; line-height: 12px; }
 @media (max-width: 379px) { .plaque .counts { font-size: 12px; } .plaque .phase .time { display: none; } }
-/* On a phone the drawer's words are a size up, read at arm's length. */
-.board-ui.phone .ref > span > b { font-size: 16px; line-height: 20px; }
-.board-ui.phone .ref small { font-size: 14px; line-height: 18px; }
-.board-ui.phone .ref p { font-size: 14px; line-height: 20px; }
 
 /* Short windows: the bluffs lose their title, and the tabs turn to icons from the top. */
 .board-ui.short .bluffs small { display: none; }
 .tab-icon { display: none; }
 .board-ui.icon-tabs .tabs { justify-content: flex-start; padding-bottom: 0; }
-.board-ui.icon-tabs .tab { writing-mode: horizontal-tb; rotate: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 8px 0 0 8px; }
+.board-ui.icon-tabs .tab { writing-mode: horizontal-tb; rotate: none; display: grid; place-items: center; width: 32px; height: 38px; padding: 0; border-radius: 8px 0 0 8px; }
 .board-ui.icon-tabs .tab-word { display: none; }
 .board-ui.icon-tabs .tab-icon { display: grid; place-items: center; position: relative; }
-.tab-icon sup { position: absolute; right: -6px; bottom: -4px; font: 11px/12px var(--bold); color: var(--ink); }
+.tab-icon sup { position: absolute; right: -5px; bottom: -4px; font: 9px/10px var(--bold); color: var(--ink); }
 
-/* While a player is tapped, a night card or a drawer lying over the seats steps aside. */
-.board-ui.card-over.placing .action-card, .board-ui.placing .rail.open:not(.docked) { visibility: hidden; }
+/* Leave the seats clear during player selection. */
+.board-ui.compact.placing .rail.open { visibility: hidden; }
 .board-ui.banner-foot :is(.plaque, .bluffs) { visibility: hidden; }
 .place-banner { width: max-content; flex-wrap: wrap; justify-content: center; text-align: center; row-gap: 0; }
 
@@ -34,3 +30,226 @@
   .settings-list li:has(> .segment) > div { flex-basis: calc(100% - 44px); }
   .settings-list li > .segment.size { margin: 0 0 0 44px; }
 }
+
+/* Touch. Nothing is saved, so a pull at the top of the screen must not reload the game; a second
+   tap must not zoom; and a long press on a token or a key must not select it or offer to save its
+   picture. Words meant to be read, in the sheets and the lists, can still be selected. */
+html, body { overscroll-behavior: none; }
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; }
+button, .ring, .board-block, .bluffs, .tabs, .token, .menu, .head-bar, .dock { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img { -webkit-user-drag: none; -webkit-touch-callout: none; }
+
+/* Keep the backdrop full bleed. Board geometry reads these same insets. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --usable-width: calc(100vw - var(--safe-left) - var(--safe-right));
+  --usable-height: calc(var(--visible-height, 100dvh) - var(--safe-top) - var(--safe-bottom));
+}
+.board-ui { inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
+/* Leave the eye and phase controls available while reading the list. */
+.compact .rail.open:has(input:focus) { max-height: calc(var(--usable-height) - 70px); }
+.side-plaque .plaque { right: calc(var(--drawer) + 12px); }
+.side-plaque .drawer-body { padding-bottom: 12px; }
+.compact.icon-tabs .rail.open .tabs { margin-bottom: var(--clearance); }
+.compact.icon-tabs .rail.open:not(.docked) .tabs { margin-bottom: 0; }
+.compact .tabs { overflow-y: auto; overscroll-behavior: contain; }
+.compact .tab { flex: none; width: 32px; }
+.compact.icon-tabs .rail:not(.open) { bottom: var(--clearance); }
+.compact .drawer-head .segment { margin: 6px; }
+.compact .drawer-head .segment button { min-height: 34px; padding-inline: 8px; }
+.compact .drawer .widen { width: 40px; height: 40px; }
+.drawer-body { min-height: 0; overscroll-behavior: contain; overflow-wrap: anywhere; }
+/* An open night step continues under its name, in one scroll area with the list: the ability, its
+   reminder tokens, a show that can be given now and what they learned, both small, and Done. */
+.drawer .action-card {
+  position: static; width: auto; max-height: none; overflow: visible; display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+  padding: 0 10px 10px; border: 0; border-radius: 0; box-shadow: none; background: var(--paperPressed);
+}
+.drawer .act-main { margin: 0; font-size: 13.5px; line-height: 19px; color: var(--ink); }
+.drawer .believes { margin: 0; font-size: 12.5px; line-height: 17px; color: var(--inkMuted); }
+.act-tokens { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.act-tok { display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 76px; }
+.act-tok .act-token { border-radius: 50%; }
+.act-tok.armed .act-token .token { outline: 3px solid var(--wine); outline-offset: 2px; }
+.act-tok .placed { min-height: 22px; max-width: 100%; padding: 1px 6px; gap: 2px; border-radius: 11px; font-size: 11.5px; line-height: 14px; }
+/* What to show a player: quiet links, not buttons. */
+.act-quiet { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.act-quiet .act-row { gap: 0 10px; }
+.act-quiet .act-row > small { font-size: 11.5px; line-height: 15px; }
+.drawer .act-quiet :is(.btn, .chip, .quiet-link) {
+  display: inline-flex; align-items: center; gap: 5px; height: auto; min-height: 28px; max-width: 100%; margin: 0; padding: 2px 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--wine); text-align: left; white-space: normal;
+  font: 12.5px/16px AtkinsonHyperlegible_400Regular, sans-serif; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px;
+}
+.drawer .act-quiet .quiet-link { color: var(--inkMuted); }
+.drawer .act-quiet :is(.btn, .chip) .icon { flex: none; width: 14px; height: 14px; }
+.drawer .act-quiet .btn.marked .token { width: 20px; height: 20px; }
+.drawer .act-quiet .act-none { padding: 0; background: none; font-size: 12px; line-height: 16px; }
+/* What they learned: a quiet line to write on. It is set at 16 px and drawn smaller, so a phone does
+   not zoom in when it is tapped. */
+.drawer .action-card .learned {
+  width: calc(100% / .8125); min-height: 0; margin-bottom: -6px; padding: 4px 2px; transform: scale(.8125); transform-origin: 0 0;
+  border: 0; border-bottom: 1px solid var(--parchmentShade); border-radius: 0; background: none; font-size: 16px; line-height: 22px;
+}
+.drawer .action-card > .primary { align-self: stretch; justify-content: center; min-height: 34px; margin-top: 2px; padding: 5px 10px; box-shadow: none; font-size: 13.5px; }
+.drawer .action-card > .primary .icon { width: 15px; height: 15px; }
+.bio-tools .field { font-size: 16px; line-height: 22px; }
+/* Under a tapped character, one quiet line, "More", that opens downward on the notes, the reminder
+   tokens and the wiki. The line itself never moves: only its arrow turns. */
+.drawer .ref + .ref-more-row { padding: 0 12px 4px; background: var(--paperPressed); }
+.ref-more > summary {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 6px 0 0; list-style: none; cursor: pointer;
+  font: 12px/15px AtkinsonHyperlegible_400Regular, sans-serif; color: var(--inkMuted); -webkit-user-select: none; user-select: none;
+}
+.ref-more > summary::-webkit-details-marker { display: none; }
+.ref-more > summary .icon { transition: rotate .15s; }
+.ref-more[open] > summary .icon { rotate: 90deg; }
+.ref-more > summary:hover { color: var(--wine); }
+.ref-more-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 2px 0 6px 16px; border-left: 1px solid var(--parchmentShade); margin-left: 5px; }
+.ref-more-body section { display: flex; flex-direction: column; gap: 4px; }
+.ref-more-body h4 { margin: 0; font: 10.5px/13px var(--bold); letter-spacing: .06em; text-transform: uppercase; color: var(--inkMuted); }
+.ref-more-body .notes > span { font-size: 12px; line-height: 16px; }
+.ref-more-body .wiki-link {
+  display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; min-height: 24px; border: 0; background: none; cursor: pointer;
+  font: 12px/15px AtkinsonHyperlegible_400Regular, sans-serif; color: var(--inkMuted);
+  text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px;
+}
+.ref-more-body .wiki-link:hover { color: var(--wine); }
+.drawer .ref { grid-template-columns: 40px minmax(0, 1fr); }
+.board-ui.banner-foot .place-banner { bottom: 6px; }
+@media (pointer: coarse) {
+  .menu button { min-height: 44px; }
+  .bio li .x { opacity: 1; }
+}
+
+/* Dialogs and menus stay inside the visible area, including with a keyboard. */
+.menu {
+  max-width: min(320px, calc(var(--usable-width) - 16px)); max-height: calc(var(--usable-height) - 16px);
+  overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+}
+.menu > * { flex: none; }
+.sheet-window {
+  left: calc(var(--safe-left) + var(--usable-width) / 2);
+  top: calc(var(--safe-top) + var(--usable-height) / 2);
+  max-width: calc(var(--usable-width) - 24px); max-height: calc(var(--usable-height) - 24px);
+  overflow-wrap: anywhere;
+}
+.sheet-body { min-height: 0; overscroll-behavior: contain; }
+.sheet-foot, .wiki-eds, .day-timer { flex-wrap: wrap; }
+.sheet-title > span, .row > span, .script-head > span, .head-bar h1 { min-width: 0; overflow-wrap: anywhere; }
+.card-view {
+  inset: var(--safe-top) var(--safe-right) auto var(--safe-left); height: var(--usable-height);
+  overflow-y: auto; justify-content: safe center; overflow-wrap: anywhere;
+}
+.card-view .board-bg { position: fixed; }
+.card-view > * { flex: none; }
+.card-view .card-edit { max-width: 100%; }
+.page, .felt-page { inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
+.dock { width: min(720px, var(--usable-width)); padding-bottom: calc(10px + var(--safe-bottom)); }
+.felt-page { overflow-x: hidden; }
+@media (max-width: 560px) {
+  .head-bar, .row, .script-head, .sheet-foot, .dock { gap: 8px; }
+  .head-bar h1, .short .head-bar h1 { font-size: 21px; line-height: 23px; }
+  .row { padding-inline: 4px; }
+  .row img, .script-head img { width: 52px; height: 48px; }
+  .row b, .script-head b { font-size: 20px; line-height: 23px; }
+  .script-head, .row-tools { flex-wrap: wrap; }
+  .script-head > span:not(.row-tools) { flex-basis: 130px; }
+  .past-bio { padding-left: 12px; }
+  .sheet-body, .sheet-foot, .dock { padding-inline: 10px; }
+  .btn { padding-inline: 10px; gap: 6px; }
+  .wiki-top { flex-direction: column; gap: 6px; text-align: center; }
+  .wiki-top h2 { font-size: 24px; line-height: 28px; }
+  /* Reading on a phone: the rules and the wiki a size down, and a sheet's word buttons as chips. */
+  .rules-read { font-size: 15px; line-height: 23px; }
+  .word-list .btn, .sheet-body .btn.small { min-height: 36px; padding: 6px 12px; font-size: 14px; line-height: 18px; }
+  .wiki-eds button { flex: 1; min-height: 42px; }
+  .day-timer { justify-content: center; }
+  .dock:has(> :nth-child(3)) .btn { padding-inline: 6px; }
+  .dock:has(> :nth-child(3)) .icon { display: none; }
+  .card-view { padding: 12px; gap: 14px; }
+  .card-words { font-size: clamp(30px, 9vw, 40px); }
+  .draw-scene { gap: 14px; padding-block: 12px 24px; }
+}
+@media (max-height: 560px) {
+  .sheet-window { max-height: calc(var(--usable-height) - 12px); }
+  .sheet-title, .sheet-body, .sheet-foot { padding-block: 6px; }
+  .sheet-head { min-height: 52px; }
+  .felt-page .page-head { position: relative; }
+  .card-view { gap: 8px; padding-block: 8px; }
+  .card-words { font-size: 30px; }
+  .draw-scene { padding-block: 10px; gap: 10px; }
+}
+@media (min-width: 600px) and (max-height: 560px) {
+  .draw-scene { display: grid; grid-template-columns: auto 1fr; justify-items: center; }
+  .draw-scene .stage { grid-column: 1; grid-row: 1 / 3; }
+}
+
+.compact .place-banner { line-height: 18px; padding: 6px 10px; }
+.compact.placing .ring .seat { touch-action: pan-y; }
+
+/* A phone. The paper comes out of the tabs on the right edge as the original's does: to a first
+   stop of names, beside which the seats move aside when they fit, and to the whole paper for
+   reading. At the first stop the rows are set small enough that no name breaks; the whole paper
+   is a page, with words at a reading size and an open night step with nothing folded. */
+.pocket .drawer { touch-action: pan-y; }
+/* The paper keeps its setting while it is pulled or slides: only how much of it shows changes. */
+.drawer { overflow: hidden; }
+.rail.pulling .drawer > * { min-width: 168px; }
+.tabs { touch-action: none; }
+.pocket:not(.page) .drawer .ref { grid-template-columns: 36px minmax(0, 1fr); gap: 0 8px; padding: 6px 8px; }
+.pocket:not(.page) .drawer .ref img { width: 36px; height: 36px; }
+.board-ui.pocket:not(.page) .ref > span > b { font-size: 14px; line-height: 18px; overflow-wrap: break-word; }
+.board-ui.pocket:not(.page) .ref small { font-size: 13px; line-height: 16px; }
+.board-ui.pocket:not(.page) .ref p { font-size: 13px; line-height: 18px; }
+.pocket:not(.page) .drawer h3 { margin: 8px 8px 0; }
+.pocket:not(.page) .drawer .ref + .ref-more-row { padding-inline: 8px; }
+.pocket:not(.page) .drawer .action-card { padding-inline: 8px; }
+/* The Chronicle's note field takes a row of its own under its two keys. */
+.pocket:not(.page) .bio-tools { flex-wrap: wrap; justify-content: flex-end; padding: 4px 6px 4px 8px; }
+.pocket:not(.page) .bio-tools .field { order: 1; flex: 1 0 100%; }
+.pocket:not(.page) .drawer-head .segment { margin: 6px 4px 6px 8px; }
+.pocket:not(.page) .drawer-head .segment button { padding-inline: 8px; white-space: nowrap; }
+
+/* While a player is being chosen beside an open paper, its top row asks for them. */
+.board-ui.compact.placing .rail.open.docked { visibility: visible; }
+.drawer-head.asking { gap: 8px; padding: 8px 6px 8px 12px; background: var(--wine); color: var(--parchment); border-radius: 8px 0 0 0; font-size: 14px; line-height: 18px; }
+.drawer-head.asking span { flex: 1; min-width: 0; }
+.drawer-head.asking small { opacity: .8; font-size: inherit; }
+.drawer-head.asking .link { flex: none; min-height: 40px; padding: 0 6px; color: inherit; font-family: var(--bold); text-decoration: underline; text-underline-offset: 3px; }
+
+.page .drawer-head { min-height: 50px; padding: 4px 6px 4px 12px; border-bottom: 1px solid var(--parchmentShade); }
+.page .drawer-head .segment { margin: 0; align-self: center; }
+.page .drawer-head .segment button { min-height: 32px; padding: 3px 12px; font-size: 13px; }
+.page .drawer-head.asking { padding-left: 14px; font-size: 14px; line-height: 18px; }
+.page .drawer h3 { margin: 12px 14px 2px; font-size: 12px; line-height: 15px; letter-spacing: .06em; text-transform: uppercase; }
+/* Rows the width of the page: a name to tap with a thumb, and words at a reading size. */
+.board-ui.page .ref { grid-template-columns: 40px minmax(0, 1fr); gap: 0 10px; min-height: 52px; padding: 6px 14px; }
+.board-ui.page .ref img { width: 40px; height: 40px; }
+.board-ui.page .ref > span > b { font-size: 16px; line-height: 20px; }
+.board-ui.page .ref small { font-size: 13px; line-height: 17px; }
+.board-ui.page .ref p { margin: 4px 0 2px; font-size: 14px; line-height: 20px; }
+/* An open row with room to spare: the same, a little larger. */
+.page .drawer .action-card { gap: 10px; padding-inline: 14px; }
+.page .drawer .ref + .ref-more-row { padding-inline: 14px; }
+.page .drawer .act-main { font-size: 14.5px; line-height: 20px; }
+.page .act-tok .placed { font-size: 12.5px; min-height: 26px; }
+.page .drawer .act-quiet :is(.btn, .chip, .quiet-link) { font-size: 13px; line-height: 18px; }
+.page .drawer .action-card > .primary { min-height: 38px; font-size: 14.5px; }
+.page .notes > span { font-size: 13px; line-height: 18px; }
+.page .ref-more > summary { min-height: 30px; font-size: 12.5px; }
+.page .ref-more-body .notes > span { font-size: 13px; line-height: 18px; }
+/* The Chronicle as a page. */
+.page .bio-tools { padding: 8px 6px 6px 14px; gap: 6px; }
+.page .bio-tools .field { min-height: 40px; }
+.page .bio-tools .icon-btn { width: 40px; height: 40px; }
+.page .bio-phase { margin: 14px 14px 4px !important; font-size: 17px !important; line-height: 21px !important; }
+.page .bio { padding: 0 8px 0 14px; }
+.page .bio li { padding: 4px 0 4px 14px; font-size: 14px; line-height: 20px; }
+.page .bio li::before { top: 12px; }
+.page .bio .x { width: 32px; height: 28px; margin: -4px 0; }
+.page .bio-empty { margin: 0 14px; font-size: 14px; }

@@ -328,7 +328,10 @@ function drawView() {
   if (!g?.draw) { location.hash = g ? '#/game' : '#/'; return ''; }
   const d = g.draw;
   const free = d.tokens.flatMap((tk, i) => (tk.seat === undefined ? [i] : []));
-  const room = Math.round(Math.max(260, Math.min(innerWidth - 32, innerHeight - 300, 460)));
+  const { width, height } = safeViewport();
+  const beside = innerWidth >= 600 && innerHeight <= 560;
+  const room = Math.round(Math.min(width - 32, Math.max(240, Math.min(
+    beside ? width / 2 : 460, height - (beside ? 80 : 300), 460))));
   const total = Math.min(g.seats.length, d.tokens.length);
   const head = (back = true, right = '') => `<div class="page-head short">${frieze(false)}<div class="ink-texture"></div>
     <div class="head-bar">${back ? `<button type="button" class="back" data-a="drawback" aria-label="Back">${icon('back')}</button>` : ''}<h1>Draw tokens</h1>${right}</div></div>`;

@@ -14,16 +14,16 @@ function overlayView() {
   if (ui.sheet?.script || ui.sheet?.page) return SHEETS[ui.sheet.type]();
   if (!g || route().name !== 'game') return '';
   if (ui.card) {
-    const c = ui.card;
+    const c = ui.card, { width, height } = safeViewport();
     return `<div class="card-view" data-a="closecard"><div class="board-bg">${boardBackground()}</div>
       ${c.edit ? `<textarea class="card-words card-edit" data-cardedit rows="1" placeholder="Write your message" aria-label="Your message">${esc(S.ui.cardText ?? '')}</textarea>`
-    : c.words ? `<p class="card-words${c.big || /^\d$/.test(c.words) ? ' huge' : ''}">${esc(c.words)}</p>` : ''}<div class="card-tokens">${(c.roles ?? []).map((id, _, all) => cardToken(id, Math.floor(Math.min(all.length > 1 ? 340 : 440, (innerWidth - 64 - (all.length - 1) * 32) / all.length, innerHeight * 0.55)))).join('')}</div>
+    : c.words ? `<p class="card-words${c.big || /^\d$/.test(c.words) ? ' huge' : ''}">${esc(c.words)}</p>` : ''}<div class="card-tokens">${(c.roles ?? []).map((id, _, all) => cardToken(id, Math.floor(Math.min(all.length > 1 ? 340 : 440, (width - 64 - (all.length - 1) * 32) / all.length, height * 0.55)))).join('')}</div>
       ${c.caption ? `<p class="card-caption">${esc(c.caption)}</p>` : ''}<small class="card-hint">${c.edit ? 'Type your message, then tap outside it to close' : 'Tap anywhere to close'}</small></div>`;
   }
   if (ui.menu) {
     const i = ui.menu.seat, st = g.seats[i];
     const item = (a, ic, label) => `<button type="button" data-a="${a}">${icon(ic, 18)}${label}</button>`;
-    return `<div class="scrim clear" data-a="close"></div><div class="menu" style="${ui.menu.pos}">
+    return `<div class="scrim clear" data-a="close"></div><div class="menu">
       <button type="button" class="menu-title" data-a="rename">${esc(st.name)} ${icon('edit', 14)}</button>
       ${item('showseat', 'show', 'Show a card')}${item('addrem', 'add', 'Add a reminder')}<hr>
       ${item('change', 'character', 'Change character')}${disguiseOf(st) ? item('disguise', 'show', `What the ${ROLES[disguiseOf(st)].name} sees${(disguiseOf(st) === 'drunk' ? (st.role !== 'drunk' && st.role) : st.shown) ? `: ${ROLES[disguiseOf(st) === 'drunk' ? st.role : st.shown].name}` : ''}`) : ''}${st.role ? item('align', 'alignment', st.evil ? 'Make good' : 'Make evil') : ''}
@@ -31,7 +31,7 @@ function overlayView() {
   }
   // The eye: what the players may see, then the Grimoire's settings, ending the game, and the way home.
   if (ui.eyemenu) {
-    return `<div class="scrim clear" data-a="close"></div><div class="menu" style="top:66px;right:12px">
+    return `<div class="scrim clear" data-a="close"></div><div class="menu">
       <button type="button" data-a="togglehide">${icon(g.hidden ? 'show' : 'hide', 18)}${g.hidden ? 'Show the grimoire' : 'Hide the grimoire'}</button>
       <button type="button" data-a="pickcard">${icon('character', 18)}Show a card</button><hr>
       <button type="button" data-a="boardsettings">${icon('settings', 18)}Grimoire settings</button>
@@ -64,8 +64,15 @@ function phasePanel() {
   { modal: false, status: `Game time ${clock(gameTime(g))}`, footer: `<button type="button" class="btn primary wide" data-a="nextphase">Start ${phaseName(g.phase + 1)}</button>` });
 }
 
+// A sheet's tokens on a phone: as many to a row as keep each at 56 px or more, filling the row,
+// and never larger than they are on a wider screen.
+function gridToken(size) {
+  if (innerWidth >= 600) return size;
+  const room = Math.min(640, innerWidth - 24) - (innerWidth <= 560 ? 20 : 32) - 4, cols = Math.max(3, Math.floor((room + 8) / 64));
+  return Math.min(size, Math.floor((room - (cols - 1) * 8) / cols));
+}
 const tokenGrid = (ids, attr, size, on = () => false) => `<div class="grid">${ids.map((id) =>
-  `<button type="button" class="grid-item${on(id) ? ' on' : ''}" data-${attr}="${id}" aria-label="${esc(ROLES[id].name)}" aria-pressed="${on(id)}">${token(id, size, { named: true, marks: false })}</button>`).join('')}</div>`;
+  `<button type="button" class="grid-item${on(id) ? ' on' : ''}" data-${attr}="${id}" aria-label="${esc(ROLES[id].name)}" aria-pressed="${on(id)}">${token(id, gridToken(size), { named: true, marks: false })}</button>`).join('')}</div>`;
 const SHEETS = {
   boardsettings() {
     const moved = S.game?.seats.some((st) => st.pos || st.rems.some((r) => r.a !== undefined));
@@ -147,7 +154,7 @@ const SHEETS = {
   reminder() {
     const g = S.game, i = S.ui.sheet.seat, play = inPlay();
     const remsOf = (ids) => ids.flatMap((id) => [...new Set(remindersOf(id))].map((label) => ({ role: id, label })));
-    const grid = (list) => `<div class="grid">${list.map((r) => `<button type="button" class="grid-item" data-addrem="${r.role}|${esc(r.label)}" aria-label="${esc(r.label)}, ${esc(ROLES[r.role].name)}">${reminderToken(r, 76)}</button>`).join('')}</div>`;
+    const grid = (list) => `<div class="grid">${list.map((r) => `<button type="button" class="grid-item" data-addrem="${r.role}|${esc(r.label)}" aria-label="${esc(r.label)}, ${esc(ROLES[r.role].name)}">${reminderToken(r, gridToken(76))}</button>`).join('')}</div>`;
     const roles = script(g.edition).roles;
     return sheet(`Reminder for ${g.seats[i].name}`, `<h3 class="label">In play</h3>${grid(remsOf(roles.filter((id) => play.has(id))))}
       <h3 class="label">Notes</h3><div class="grid"><button type="button" class="grid-item add-note" data-a="note" aria-label="Write a note">${icon('add', 24)}</button></div>
